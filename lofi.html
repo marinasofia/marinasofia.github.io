@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Marina Martin · Data &amp; AI</title>
-<meta name="description" content="Marina Martin, data analytics and applied AI in New York. Experience, five projects with the numbers behind them, and how to reach me.">
+<meta name="description" content="Marina Martin, data analytics and applied AI in New York. Five projects with the numbers behind them, and how to reach me.">
 <meta name="theme-color" content="#f4f6f9">
 <link rel="canonical" href="https://marinasofia.github.io/lofi.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b111b'/%3E%3Ctext x='32' y='42' font-family='Georgia' font-size='28' text-anchor='middle' fill='%23ffcf99'%3EMM%3C/text%3E%3C/svg%3E">
@@ -37,6 +37,17 @@ li p + p{margin-top:8px}
 .proj p strong{color:var(--ink);font-weight:500}
 .chips{font-family:var(--mono);font-size:12px;color:var(--muted)}
 footer{margin-top:72px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted)}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-stopped{overflow:clip}
+.num{display:inline-block;text-align:right;font-variant-numeric:tabular-nums}
+ol li{position:relative;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+ol li::before{content:"";position:absolute;left:-18px;top:18px;bottom:18px;width:2px;background:var(--accent);transform:scaleY(0);transform-origin:top;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+ol li:hover{transform:translateX(4px)}
+ol li:hover::before{transform:scaleY(1)}
+li b{transition:color .25s}
+ol li:hover b{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){ol li,ol li::before{transition:none}ol li:hover{transform:none}}
+.note{margin:16px 0 0;color:var(--muted);font-size:15.5px}
 </style>
 </head>
 <body>
@@ -52,9 +63,9 @@ footer{margin-top:72px;display:flex;justify-content:space-between;gap:16px;flex-
 <h2>Projects</h2>
 <ol class="proj">
   <li id="sourcer"><b>Sourcer</b><time>2026</time>
-    <p>A lead engine that reads 405 company career sites every morning, rules out what doesn't fit me with plain rules, scores the rest against my profile and texts me the best match. When I apply, it tailors my resume from facts I've approved.</p>
-    <p><strong>In one run on Oct 11 it read 40,118 postings and only 1,801 got past the rules.</strong> Three decisions shaped it. A posting is ruled out only on an explicit signal, because a wrong drop is a job I never see. A hard cost cap is checked before every model call. Every model answer gets one corrective retry, never two. A test set of 322 labelled postings fails the build if any score drops. <a href="https://github.com/marinasofia/sourcer">Code on GitHub</a>.</p>
-    <p class="chips">Python · SQL · SQLite · Claude API · LangGraph · scikit-learn</p></li>
+    <p>A lead engine that reads about a thousand company job boards every morning, sets aside what can't fit me with plain rules, has Claude judge the rest against my own work history and texts me the best match.</p>
+    <p><strong>On Dec 2 it read 53,887 postings, set aside 50,247 with free rules, and a model read only 85 new ones.</strong> A posting is ruled out only on an explicit signal, because a wrong drop is a job I never see. A hard cost cap is checked before every model call, and every model answer gets one corrective retry, never two. The model answers yes or no checks and code computes the score, so every score is traceable. I removed a learned ranker that never changed the order and kept an open formula. Every pull request runs 1,100+ tests with a 90% coverage floor. <a href="https://github.com/marinasofia/sourcer">Code on GitHub</a>.</p>
+    <p class="chips">Python · LangGraph · Claude API · Playwright · SQLite · MCP</p></li>
   <li id="knowledge"><b>Knowledge Assistant</b><time>2026</time>
     <p>A workspace where a team asks questions about its own policies and gets back the exact approved passage that answers them. When two policies disagree it shows both, and when nothing covers the question it refuses instead of guessing.</p>
     <p><strong>10 of 10 unanswerable questions refused, 25 of 25 answerable ones answered</strong>, on 60 labelled questions with a held out set. Every workspace is locked twice, in the app and in Postgres row level security, with 85 backend tests, 8 browser tests and a threat model in CI. <a href="https://github.com/marinasofia/knowledge-assistant">Code on GitHub</a>.</p>
@@ -70,20 +81,13 @@ footer{margin-top:72px;display:flex;justify-content:space-between;gap:16px;flex-
 </ol>
 
 <h2>Experience</h2>
-<ol>
-  <li><b>Data Analytics Resident, NYC Tech Talent Pipeline</b><time>Jun to Aug 2026</time>
-    <p>Analyzed lending, churn, healthcare and SaaS datasets in Python and SQL, built regression, forecasting and classification models, and built Tableau dashboards on ARR and churn. One of 30 residents chosen from 180 applicants.</p></li>
-  <li><b>Data &amp; AI Analyst, GHA (M&amp;A advisory)</b><time>Mar to Jun 2026</time>
-    <p>Built a HubSpot API integration that automated outreach and follow ups, cutting manual messaging time 90% across 15,000+ contacts. Designed a data governance system that tags 45,000+ CRM records, now run by three nontechnical staff.</p></li>
-  <li><b>Data Analytics Intern, Columbia University Irving Medical Center</b><time>Jun to Sep 2024</time>
-    <p>Improved SQL ETL pipelines for clinical data, cutting time to insight by 30%. Built Tableau dashboards that two senior leaders used in weekly decisions.</p></li>
-</ol>
+<p class="note">Roles and dates are on <a href="https://www.linkedin.com/in/marinasofiaml/">LinkedIn</a>.</p>
 
 <h2>Education and recognition</h2>
 <ol>
-  <li><b>BBA, Computer Information Systems</b><time>2027</time>
+  <li><b>BBA, Computer Information Systems</b>
     <p>Minor in Computer Science. Dean's List.</p></li>
-  <li><b>AWS Jam, first place</b><time>Sep 2026</time>
+  <li><b>AWS Jam, first place</b>
     <p>Team of four. Resolved simulated production issues across 20+ AWS services, finishing every challenge in 3 hours against an 8 hour estimate.</p></li>
 </ol>
 
@@ -92,5 +96,10 @@ footer{margin-top:72px;display:flex;justify-content:space-between;gap:16px;flex-
 
 <footer><span>New York, 2026</span><a href="index.html">Ride the 3D version</a></footer>
 </main>
+<script src="assets/vendor/gsap.min.js" defer></script>
+<script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+<script src="assets/vendor/SplitText.min.js" defer></script>
+<script src="assets/vendor/lenis.min.js" defer></script>
+<script src="lofi.js" defer></script>
 </body>
 </html>
