@@ -376,3 +376,17 @@ body.on-platform::after{opacity:0}
   .placard.folded{padding-bottom:12px}
   .placard.folded .pl-text{display:none}
 }
+
+/* demo loops on the first panel of each project, and played large */
+.pl-demo{display:block;position:relative;width:100%;margin:2px 0 0;padding:0;border:1px solid var(--ink);background:#0e1013;cursor:zoom-in}
+.pl-demo video{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.pl-demo span{position:absolute;right:8px;bottom:8px;padding:5px 8px;background:rgba(14,16,19,.84);color:#f3ecdc;font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;transition:background .2s}
+.pl-demo:hover span,.pl-demo:focus-visible span{background:var(--accent)}
+.pl-body .pl-cap{margin:6px 0 12px;font:400 12px/1.4 var(--mono);color:var(--muted)}
+.demo-box{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:5vh 4vw;background:rgba(6,7,9,.88)}
+.demo-box[hidden]{display:none}
+.demo-box figure{margin:0;width:min(1280px,100%)}
+.demo-box video{display:block;width:100%;max-height:80vh;border-radius:8px;background:#000;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.demo-box figcaption{margin-top:12px;font:400 13px/1.4 var(--mono);color:#aab4c3;text-align:center}
+.demo-x{position:absolute;top:18px;right:18px;color:#f3ecdc;border-color:rgba(243,236,220,.5)}
+.demo-x:hover{background:#f3ecdc;color:#16181c}

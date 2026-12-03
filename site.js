@@ -68,6 +68,7 @@ const LINES = {
   sourcer: {
     bullet: '1', color: '#2c4d78', name: 'SOURCER', sub: 'LEAD ENGINE', next: 'knowledge',
     stack: ['Python', 'LangGraph', 'Claude API', 'Playwright', 'SQLite', 'MCP'], code: 'https://github.com/marinasofia/sourcer',
+    demo: { src: 'assets/demo/sourcer.mp4', poster: 'assets/demo/sourcer.jpg', cap: 'Replay of the Dec 2 morning run, with its real numbers.' },
     proof: [['53,887', 'postings read in one morning'], ['93%', 'set aside before any model call'], ['1,100+', 'tests on every pull request']],
     stops: [
       { label: 'The idea', title: '53,887 postings in. The right few out.', art: 'sites',
@@ -80,7 +81,8 @@ const LINES = {
   },
   rekindle: {
     bullet: '3', color: '#a8321f', name: 'REKINDLE', sub: 'IMESSAGE AGENT', next: 'sourcer',
-    stack: ['TypeScript', 'Python', 'scikit-learn', 'Supabase', 'Postgres', 'Claude'], private: 'Private project',
+    stack: ['TypeScript', 'Python', 'scikit-learn', 'Supabase', 'Postgres', 'Claude'], code: 'https://github.com/marinasofia/relationship-app',
+    demo: { src: 'assets/demo/rekindle.mp4', poster: 'assets/demo/rekindle.jpg', cap: 'The public demo app on sample contacts: who to reach, a draft, your approval.' },
     proof: [['0.906', 'ROC AUC on people it never saw'], ['112,137', 'moments tested'], ['2 a day', 'check ins at most']],
     stops: [
       { label: 'The idea', title: 'Notices when people go quiet.', art: 'quiet',
@@ -88,12 +90,13 @@ const LINES = {
       { label: 'How it decides', title: 'A nudge only when a silence is unusual.', art: 'decay',
         body: '<p>A model compares each silence with how often the two of you usually talk, so a quiet month means something for a close friend and nothing for an old classmate.</p><p>The agent asks for consent before any model call, and text other people wrote can\'t give it orders.</p>' },
       { label: 'The proof', title: 'Tested on people it never saw.', art: 'proof',
-        body: '<p>The model was scored on people held out of training entirely, and its risk scores are tuned so a 70% risk means about 70%. Drafts are judged by how many actually get sent.</p><p>These numbers are measured inside the private project. Demo on request.</p>' },
+        body: '<p>The model was scored on people held out of training entirely, and its risk scores are tuned so a 70% risk means about 70%. Drafts are judged by how many actually get sent.</p><p>The model and these numbers live in the private agent. The public demo app runs on sample contacts.</p>' },
     ],
   },
   knowledge: {
     bullet: '2', color: '#2f6b45', name: 'KNOWLEDGE ASSISTANT', sub: 'CITE OR ABSTAIN', next: 'rekindle',
     stack: ['Python', 'FastAPI', 'PostgreSQL', 'pgvector', 'React', 'Claude'], code: 'https://github.com/marinasofia/knowledge-assistant',
+    demo: { src: 'assets/demo/knowledge.mp4', poster: 'assets/demo/knowledge.jpg', cap: 'The real app on sample policies: an answer with its source, then a refusal.' },
     proof: [['10 / 10', 'unanswerable questions refused'], ['25 / 25', 'answerable questions answered'], ['64 ms', 'median answer under load']],
     stops: [
       { label: 'The idea', title: 'It shows the source, or says it doesn\'t know.', art: 'source',
@@ -136,7 +139,10 @@ function setStop(id, i) {
   const b = $('#plBullet'); b.textContent = line.bullet; b.style.background = line.color;
   $('#plStation').textContent = line.name;
   $('#plDots').innerHTML = line.stops.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
-  $('#plLabel').textContent = st.label; $('#plTitle').textContent = st.title; $('#plBody').innerHTML = st.body;
+  $('#plLabel').textContent = st.label; $('#plTitle').textContent = st.title;
+  // the first panel opens on a short loop of the thing working
+  const d = i === 0 && line.demo;
+  $('#plBody').innerHTML = (d ? `<button type="button" class="pl-demo" data-demo="${id}" aria-label="Play the ${line.name.toLowerCase()} demo larger"><video src="${d.src}" poster="${d.poster}" muted loop playsinline preload="metadata"${reduce ? '' : ' autoplay'}></video><span aria-hidden="true">Watch larger ↗</span></button><p class="pl-cap">${d.cap}</p>` : '') + st.body;
   // the last panel says what it's built with, as line bullets, and where to read the code
   const built = $('#plBuilt');
   built.hidden = !last;
@@ -147,6 +153,21 @@ function setStop(id, i) {
   else { nx.textContent = 'Next →'; delete nx.dataset.go; }
   if (G && !reduce) G.fromTo('#placard .pl-text > *', { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: .45, stagger: .05, ease: 'power2.out' });
 }
+/* ---------- a demo loop, played large ---------- */
+const demoBox = $('#demoBox'), demoVid = demoBox.querySelector('video');
+let demoFrom = null;
+function openDemo(id) {
+  const d = LINES[id].demo; demoFrom = document.activeElement;
+  demoVid.src = d.src; demoVid.poster = d.poster; demoBox.querySelector('figcaption').textContent = d.cap;
+  demoBox.hidden = false; demoVid.currentTime = 0; demoVid.play().catch(() => {});
+  demoBox.querySelector('.demo-x').focus({ preventScroll: true });
+}
+function closeDemo() {
+  if (demoBox.hidden) return false;
+  demoVid.pause(); demoVid.removeAttribute('src'); demoVid.load(); demoBox.hidden = true;
+  demoFrom && demoFrom.focus && demoFrom.focus({ preventScroll: true }); return true;
+}
+demoBox.addEventListener('click', (e) => { if (e.target === demoBox || e.target.closest('.demo-x')) closeDemo(); });
 function showPlacard(on) { placard.hidden = !on; document.body.classList.toggle('on-platform', on); if (on) { foldPlacard(matchMedia('(max-width:820px)').matches); $('#plNext').focus({ preventScroll: true }); } }
 // on a phone the notes fold away so the poster shows whole; the header opens them
 function foldPlacard(on) { placard.classList.toggle('folded', on); const f = $('#plFold'); f.setAttribute('aria-expanded', String(!on)); f.textContent = on ? 'Notes ▴' : 'Fold ▾'; }
@@ -208,12 +229,14 @@ function restoreFocus() { lastFocus && lastFocus.focus && lastFocus.focus({ prev
 const hashId = () => { const h = location.hash.replace(/^#\/?/, ''); return KIND[h] ? h : null; };
 addEventListener('popstate', () => navigate(hashId(), { push: false }));
 document.addEventListener('click', (e) => {
+  const v = e.target.closest('[data-demo]'); if (v) { openDemo(v.dataset.demo); return; }
   const c = e.target.closest('[data-close]'); if (c) { navigate(null); return; }
   const b = e.target.closest('[data-go]'); if (!b) return;
   e.preventDefault(); navigate(b.dataset.go || null);
 });
 const KEYS = { a: 'about', w: 'work', t: 'terminal', c: 'contact', 1: 'sourcer', 2: 'knowledge', 3: 'rekindle' };
 addEventListener('keydown', (e) => {
+  if (!demoBox.hidden) { if (e.key === 'Escape') { e.preventDefault(); closeDemo(); } else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === demoVid ? demoBox.querySelector('.demo-x') : demoVid).focus(); } else if (e.key !== ' ' && e.key !== 'Enter') e.preventDefault(); return; }
   if (e.key === 'Escape' && open) { e.preventDefault(); navigate(null); return; }
   if (e.altKey || e.metaKey || e.ctrlKey) return;
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName)) return;
@@ -229,7 +252,7 @@ addEventListener('keydown', (e) => {
 });
 // keep focus inside an open dialog
 addEventListener('keydown', (e) => {
-  if (e.key !== 'Tab' || !open) return;
+  if (e.key !== 'Tab' || !open || !demoBox.hidden) return;
   const box = { sheet, term, platform: placard }[KIND[open]]; if (!box) return;
   const f = [...box.querySelectorAll('button, a[href], input')].filter((x) => !x.disabled && x.offsetParent !== null);
   if (!f.length) return;

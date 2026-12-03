@@ -48,6 +48,7 @@ li b{transition:color .25s}
 ol li:hover b{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){ol li,ol li::before{transition:none}ol li:hover{transform:none}}
 .note{margin:16px 0 0;color:var(--muted);font-size:15.5px}
+.demo{margin:14px 0 4px}.demo video{display:block;width:100%;border:1px solid var(--line,#ddd);border-radius:6px;background:#0e1013}.demo figcaption{margin-top:6px;font-size:13.5px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -65,14 +66,17 @@ ol li:hover b{color:var(--accent)}
   <li id="sourcer"><b>Sourcer</b><time>2026</time>
     <p>A lead engine that reads about a thousand company job boards every morning, sets aside what can't fit me with plain rules, has Claude judge the rest against my own work history and texts me the best match.</p>
     <p><strong>On Dec 2 it read 53,887 postings, set aside 50,247 with free rules, and a model read only 85 new ones.</strong> A posting is ruled out only on an explicit signal, because a wrong drop is a job I never see. A hard cost cap is checked before every model call, and every model answer gets one corrective retry, never two. The model answers yes or no checks and code computes the score, so every score is traceable. I removed a learned ranker that never changed the order and kept an open formula. Every pull request runs 1,100+ tests with a 90% coverage floor. <a href="https://github.com/marinasofia/sourcer">Code on GitHub</a>.</p>
+    <figure class="demo"><video src="assets/demo/sourcer.mp4" poster="assets/demo/sourcer.jpg" controls muted loop playsinline preload="none"></video><figcaption>Replay of the Dec 2 morning run, with its real numbers.</figcaption></figure>
     <p class="chips">Python · LangGraph · Claude API · Playwright · SQLite · MCP</p></li>
   <li id="knowledge"><b>Knowledge Assistant</b><time>2026</time>
     <p>A workspace where a team asks questions about its own policies and gets back the exact approved passage that answers them. When two policies disagree it shows both, and when nothing covers the question it refuses instead of guessing.</p>
     <p><strong>10 of 10 unanswerable questions refused, 25 of 25 answerable ones answered</strong>, on 60 labelled questions with a held out set. Every workspace is locked twice, in the app and in Postgres row level security, with 85 backend tests, 8 browser tests and a threat model in CI. <a href="https://github.com/marinasofia/knowledge-assistant">Code on GitHub</a>.</p>
+    <figure class="demo"><video src="assets/demo/knowledge.mp4" poster="assets/demo/knowledge.jpg" controls muted loop playsinline preload="none"></video><figcaption>The real app on sample policies: an answer with its source, then a refusal.</figcaption></figure>
     <p class="chips">Python · FastAPI · PostgreSQL · pgvector · React · Claude</p></li>
   <li id="rekindle"><b>Rekindle</b><time>2026</time>
     <p>Predicts which relationships are fading and texts you first in iMessage. It drafts what to say and sends from your own number only after you reply yes. The agent asks for consent before any model call, handles STOP and PAUSE before the model sees a message, and fences off text other people wrote so a contact can't steer it.</p>
-    <p><strong>0.906 ROC AUC on people the model never saw</strong>, across 112,137 moments, measured inside the private project. A SEND rate measures which drafts get sent and answered, without storing message text. Private project, demo on request.</p>
+    <p><strong>0.906 ROC AUC on people the model never saw</strong>, across 112,137 moments, measured inside the private agent. A SEND rate measures which drafts get sent and answered, without storing message text. <a href="https://github.com/marinasofia/relationship-app">The demo app is on GitHub</a>, running on sample contacts.</p>
+    <figure class="demo"><video src="assets/demo/rekindle.mp4" poster="assets/demo/rekindle.jpg" controls muted loop playsinline preload="none"></video><figcaption>The public demo app on sample contacts: who to reach, a draft, your approval.</figcaption></figure>
     <p class="chips">TypeScript · Python · scikit-learn · Supabase · Postgres · Claude · iMessage</p></li>
   <li id="statement-agent"><b>Statement Agent</b>
     <p>LangGraph agent that extracts PDF bank statements to Excel and trusts a number only when the balances reconcile. <a href="https://github.com/marinasofia/statement-agent">Code on GitHub</a>.</p></li>
