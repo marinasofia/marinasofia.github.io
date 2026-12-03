@@ -2,9 +2,16 @@
 // Each thing in the car opens part of the portfolio. lofi.html has the same content as a plain page.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const G = window.gsap;
 if (G) G.ticker.lagSmoothing(0);
+const Split = G && window.SplitText;
+if (Split) G.registerPlugin(Split);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LINKEDIN = 'https://www.linkedin.com/in/marinasofiaml/';
 const GITHUB = 'https://github.com/marinasofia';
@@ -32,15 +39,13 @@ const HTML = {
   work: `<div class="strip">
     <div class="strip-head"><span class="bullet">M</span><span>MM local</span><h2 id="sheetTitle">All stops so far</h2></div>
     <ol class="stops">
-      <li><i aria-hidden="true"></i><div><b>Columbia University Irving Medical Center</b><time>Jun to Sep 2024</time><small>Data Analytics Intern. Improved SQL ETL pipelines for clinical data, cutting time to insight by 30%.</small></div></li>
-      <li><i aria-hidden="true"></i><div><b>GHA, M&amp;A advisory</b><time>Mar to Jun 2026</time><small>Data &amp; AI Analyst. Automated outreach and follow ups across 15,000+ contacts, cutting manual messaging time 90%.</small></div></li>
-      <li><i aria-hidden="true"></i><div><b>NYC Tech Talent Pipeline</b><time>Jun to Aug 2026</time><small>Data Analytics Resident. One of 30 residents chosen from 180 applicants.</small></div></li>
-      <li><i aria-hidden="true"></i><div><b>AWS Jam, first place</b><time>Sep 2026</time><small>Team of four. Every challenge solved in 3 hours against an 8 hour estimate.</small></div></li>
-      <li class="next"><i aria-hidden="true"></i><div><b>BBA, Computer Information Systems</b><time>2027 · next stop</time><small>Minor in Computer Science. Dean's List.</small></div></li>
+      <li><i aria-hidden="true"></i><a href="${LINKEDIN}" target="_blank" rel="noopener"><b>Experience</b><time>On LinkedIn ↗</time><small>Data analytics and AI roles. The details are on LinkedIn.</small></a></li>
+      <li><i aria-hidden="true"></i><div><b>AWS Jam, first place</b><time>Team of four</time><small>Every challenge solved in 3 hours against an 8 hour estimate.</small></div></li>
+      <li class="next"><i aria-hidden="true"></i><div><b>BBA, Computer Information Systems</b><time>next stop</time><small>Minor in Computer Science. Dean's List.</small></div></li>
     </ol>
     <div class="strip-head side"><span class="bullet">P</span><span>Project line</span><h3>Built along the way</h3></div>
     <ol class="stops side">
-      <li><i aria-hidden="true"></i><button type="button" data-go="sourcer"><b>Sourcer</b><time>2026 · transfer here</time><small>A lead engine that reads 405 career sites every morning.</small></button></li>
+      <li><i aria-hidden="true"></i><button type="button" data-go="sourcer"><b>Sourcer</b><time>2026 · transfer here</time><small>A lead engine that reads about a thousand job boards every morning.</small></button></li>
       <li><i aria-hidden="true"></i><button type="button" data-go="knowledge"><b>Knowledge Assistant</b><time>2026 · transfer here</time><small>Policy answers that cite the exact passage, or refuse.</small></button></li>
       <li><i aria-hidden="true"></i><button type="button" data-go="rekindle"><b>Rekindle</b><time>2026 · private project</time><small>An iMessage agent that texts you first. 0.906 ROC AUC decay model.</small></button></li>
       <li><i aria-hidden="true"></i><a href="https://github.com/marinasofia/statement-agent" target="_blank" rel="noopener"><b>Statement Agent</b><time>Code on GitHub ↗</time><small>LangGraph agent that extracts PDF bank statements to Excel and trusts a number only when the balances reconcile.</small></a></li>
@@ -52,7 +57,7 @@ const HTML = {
     <h2 class="h-page" id="sheetTitle">Give me <em>a ring.</em></h2>
     <p class="lede">Hiring for a data or AI role, or curious how one of these was built? Send me a message on LinkedIn. The line is open.</p>
     <section class="blk"><h3>Elsewhere</h3><div class="rows"><a href="${LINKEDIN}" target="_blank" rel="noopener"><span>LinkedIn</span><em>marinasofiaml ↗</em></a><a href="${GITHUB}" target="_blank" rel="noopener"><span>GitHub</span><em>marinasofia ↗</em></a></div></section>
-    <section class="blk"><h3>Taking calls about</h3><p>Data and AI internships and new grad roles, 2027.</p></section>`,
+    <section class="blk"><h3>Taking calls about</h3><p>Data and AI internships and new grad roles.</p></section>`,
 };
 
 /* ================= platforms: each project is a station you step out onto ================= */
@@ -62,15 +67,15 @@ const HTML = {
 const LINES = {
   sourcer: {
     bullet: '1', color: '#2c4d78', name: 'SOURCER', sub: 'LEAD ENGINE', next: 'knowledge',
-    stack: ['Python', 'SQL', 'Claude API', 'LangGraph', 'scikit-learn', 'MCP'], code: 'https://github.com/marinasofia/sourcer',
-    proof: [['813,961', 'postings read in 57 runs'], ['16 / 20', 'top picks are jobs I\'d apply to'], ['26¢', 'for a daily run of 15,000']],
+    stack: ['Python', 'LangGraph', 'Claude API', 'Playwright', 'SQLite', 'MCP'], code: 'https://github.com/marinasofia/sourcer',
+    proof: [['53,887', 'postings read in one morning'], ['93%', 'set aside before any model call'], ['1,100+', 'tests on every pull request']],
     stops: [
-      { label: 'The idea', title: '40,118 postings in. The right few out.', art: 'sites',
-        body: '<p>A lead engine I built for my own search. Every morning it reads 405 company career sites, scores what fits against my profile and texts me the best match. When I apply, it tailors my resume from facts I\'ve already approved.</p>' },
+      { label: 'The idea', title: '53,887 postings in. The right few out.', art: 'sites',
+        body: '<p>A lead engine I built for my own search. Every morning it reads about a thousand company job boards through nine job board APIs and a sandboxed browser, sets aside what can\'t fit with plain rules, and has Claude judge the rest against my own work history. The best match comes to me as a morning text.</p>' },
       { label: 'How it decides', title: 'Most postings never reach the model.', art: 'funnel',
-        body: '<p>Plain rules go first, so on a typical morning 38,000 postings are ruled out before any model call. A budget is checked before every call, and every model answer is validated with exactly one retry.</p><p>It only drops a posting on an explicit signal. A wrong drop is a job I never see.</p>' },
-      { label: 'The proof', title: 'Measured on every change.', art: 'proof',
-        body: '<p>A test set of 322 labelled postings runs on every change and fails the build if any score gets worse. A second model learns nightly from what I pick and only takes over after beating the live scorer seven nights in a row.</p>' },
+        body: '<p>Plain rules go first: on Dec 2, 50,247 of 53,887 postings were set aside before any score, and only 85 new ones needed a model to read them. A budget is checked before every call, and every model answer is validated with exactly one retry.</p><p>It only drops a posting on an explicit signal. A wrong drop is a job I never see.</p>' },
+      { label: 'The proof', title: 'Measured, then simplified.', art: 'proof',
+        body: '<p>The model only answers yes or no checks, and code turns the answers into the score, so every score traces back to the answers behind it. A learned ranker trained every night on only 38 of my actions and never changed the order, so I removed it and kept an open formula anyone can read.</p><p>Every pull request runs 1,100+ tests with a 90% coverage floor, type checks and security scans.</p>' },
     ],
   },
   rekindle: {
@@ -156,7 +161,9 @@ function fade(swap) {
   if (reduce || !G) { swap(); return; }
   veil.classList.add('on');
   G.timeline({ onComplete: () => veil.classList.remove('on') })
-    .fromTo(veil, { opacity: 0 }, { opacity: 1, duration: .28, ease: 'power1.out' })
+    .fromTo(veil, { opacity: 0 }, { opacity: .55, duration: .07 })
+    .to(veil, { opacity: .15, duration: .06 })
+    .to(veil, { opacity: 1, duration: .16, ease: 'power1.in' })
     .add(swap)
     .to(veil, { opacity: 0, duration: .45, ease: 'power1.inOut' }, '+=.05');
 }
@@ -256,20 +263,18 @@ const CMDS = {
   <span class="p">projects</span>           the three projects
   <span class="p">open</span> <span class="d">name</span>          open sourcer, knowledge, rekindle, work, about or contact
   <span class="p">ask</span> <span class="d">question</span>     ask the knowledge assistant a sample question
-  <span class="p">work</span>               experience, in order
+  <span class="p">work</span>               where to find my experience
   <span class="p">contact</span>            how to reach me
   <span class="p">clear</span>              clear the screen
   <span class="p">exit</span>               back to the train`),
   whoami: () => print(`Marina Martin. Data analytics and applied AI, New York.
-BBA in Computer Information Systems, minor in Computer Science, graduating 2027.`),
+BBA in Computer Information Systems, minor in Computer Science.`),
   ls: (a) => a[0] && a[0].startsWith('proj') ? CMDS.projects() : print(`about.txt   work.txt   contact.txt   <span class="a">projects/</span>`),
-  projects: () => print(`<span class="a">sourcer/</span>     lead engine, 405 career sites read every morning   ${goBtn('sourcer', 'open')}
+  projects: () => print(`<span class="a">sourcer/</span>     lead engine, ~1,000 job boards read every morning   ${goBtn('sourcer', 'open')}
 <span class="a">knowledge/</span>   policy answers that cite the passage, or refuse   ${goBtn('knowledge', 'open')}
 <span class="a">rekindle/</span>    iMessage agent, 0.906 ROC AUC decay model, private project   ${goBtn('rekindle', 'open')}`),
-  work: () => print(`2026  Data Analytics Resident, NYC Tech Talent Pipeline
-2026  Data &amp; AI Analyst, GHA (M&amp;A advisory)
-2024  Data Analytics Intern, Columbia University Irving Medical Center
-<span class="d">${goBtn('work', 'open the notepad')} for details</span>`),
+  work: () => print(`roles and dates are on <a href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a>
+<span class="d">${goBtn('work', 'open the notepad')} for projects and recognition</span>`),
   contact: () => print(`linkedin  <a href="${LINKEDIN}" target="_blank" rel="noopener">marinasofiaml</a>
 github    <a href="${GITHUB}" target="_blank" rel="noopener">marinasofia</a>`),
   cat: (a) => {
@@ -354,6 +359,22 @@ function closeTerm() { term.classList.remove('on'); }
 /* ================= shared three helpers ================= */
 const rand = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 let ANISO = 4;
+// photographed surface maps (CC0, ambientCG): color, normal and roughness, loaded before the scene is built
+const TEX = {};
+const TEX_NAMES = ['tile_c', 'tile_n', 'tile_r', 'steel_n', 'steel_r', 'concrete_c', 'concrete_n', 'concrete_r', 'paint_n', 'paint_r', 'rubber_n', 'rubber_r', 'gravel_c', 'gravel_n'];
+async function loadTextures(onEach) {
+  const loader = new THREE.TextureLoader(); let n = 0;
+  await Promise.all(TEX_NAMES.map((name) => loader.loadAsync(`assets/tex/${name}.jpg`).then((t) => {
+    if (name.endsWith('_c')) t.colorSpace = THREE.SRGBColorSpace;
+    TEX[name] = t; onEach(++n / TEX_NAMES.length);
+  }).catch(() => {})));
+}
+// a copy of a loaded map, tiled rx by ry times across the surface; null when it failed to load, so the drawn texture stays
+function tx(name, rx = 1, ry = 1) {
+  const t = TEX[name]; if (!t) return null;
+  const c = t.clone(); c.wrapS = c.wrapT = THREE.RepeatWrapping; c.repeat.set(rx, ry); c.anisotropy = ANISO; c.needsUpdate = true; return c;
+}
+const nrm = (k) => new THREE.Vector2(k, k);
 function canvasTex(w, h, draw, { srgb = true } = {}) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h);
   const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
@@ -395,20 +416,39 @@ function buildScene() {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   const camera = new THREE.PerspectiveCamera(54, 1, 0.05, 40);
+  // a camera, not a screen: ambient occlusion darkens corners and contact points, the lamps bloom a little, then tone mapping
+  const post = (() => {
+    try {
+      const comp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }));
+      comp.addPass(new RenderPass(scene, camera));
+      if (!matchMedia('(pointer: coarse)').matches) {
+        const ao = new GTAOPass(scene, camera, 2, 2);
+        // occlusion is soft, so it is worked out at half size and smoothed: a quarter of the pixels, the same look
+        const full = ao.setSize.bind(ao); ao.setSize = (w, h) => full(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2)));
+        ao.blendIntensity = 1;
+        ao.updateGtaoMaterial({ radius: .3, distanceExponent: 1.5, thickness: 1.5, scale: 1.2, samples: 8 });
+        ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 8 });
+        comp.addPass(ao); comp.ao = ao;
+      }
+      comp.addPass(new UnrealBloomPass(new THREE.Vector2(2, 2), .16, .4, .985));
+      comp.addPass(new OutputPass());
+      return comp;
+    } catch (err) { return null; }
+  })();
 
   /* ---------- the car: an old stainless steel train, seen from the opposite bench ---------- */
   const WZ = -1.25, CEIL = 2.36, CAR_ZC = .25; // CAR_ZC: the car's centre line, halfway between its two sides
   const env = (m, k = .35) => { m.envMapIntensity = k; return m; };
   const brushed = canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#808080'; x.fillRect(0, 0, w, h); for (let i = 0; i < 1600; i++) { const v = rand() > .5 ? 255 : 0; x.fillStyle = `rgba(${v},${v},${v},.06)`; x.fillRect(0, rand() * h, w, 1); } }, { srgb: false });
   brushed.wrapS = brushed.wrapT = THREE.RepeatWrapping; brushed.repeat.set(2, 6);
-  const steel = env(new THREE.MeshPhysicalMaterial({ color: '#676b71', metalness: .6, roughness: .38, roughnessMap: brushed }), 1.6);
+  const steel = env(new THREE.MeshPhysicalMaterial({ color: '#6c7076', metalness: .72, roughness: .4, roughnessMap: tx('steel_r', 3, 8) || brushed, normalMap: tx('steel_n', 3, 8), normalScale: nrm(.7) }), 1.8);
   const cream = env(new THREE.MeshPhysicalMaterial({ color: '#a8987a', roughness: .5, clearcoat: .3 }), .3);
   const ceilMat = env(new THREE.MeshStandardMaterial({ color: '#e9e6df', roughness: .7 }), .2);
   const poleMat = env(new THREE.MeshPhysicalMaterial({ color: '#eceef1', metalness: 1, roughness: .1 }), 1);
   const rubber = env(new THREE.MeshStandardMaterial({ color: '#141518', roughness: .75 }), .2);
   const floorTex = canvasTex(1024, 1024, (x, w, h) => { x.fillStyle = '#3d4047'; x.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const c = rand(); x.fillStyle = c > .66 ? 'rgba(255,255,255,.16)' : c > .33 ? 'rgba(0,0,0,.25)' : 'rgba(170,130,90,.14)'; x.fillRect(rand() * w, rand() * h, 2 + rand() * 3, 2 + rand() * 3); } });
   floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(4, 2);
-  const floorMat = env(new THREE.MeshStandardMaterial({ map: floorTex, roughness: .65 }), .2);
+  const floorMat = env(new THREE.MeshStandardMaterial({ map: floorTex, roughness: .8, roughnessMap: tx('rubber_r', 6, 3), normalMap: tx('rubber_n', 6, 3), normalScale: nrm(.6) }), .2);
   const box = (w, h, d, mat, x, y, z) => { const m = mk(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); scene.add(m); return m; };
 
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.2), floorMat); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, .3); floor.receiveShadow = true; scene.add(floor);
@@ -493,7 +533,7 @@ function buildScene() {
   [-1, 1].forEach((e) => {
     const ex = e * 3.27;
     box(.05, CEIL, 3.05, steelSide, ex, CEIL / 2, CAR_ZC);
-    const door = box(.02, 1.95, .7, env(new THREE.MeshPhysicalMaterial({ color: '#676b71', metalness: .6, roughness: .35 }), 1.4), ex - e * .03, .975, CAR_ZC);
+    const door = box(.02, 1.95, .7, env(new THREE.MeshPhysicalMaterial({ color: '#676b71', metalness: .6, roughness: .4, roughnessMap: tx('steel_r', 1, 3), normalMap: tx('steel_n', 1, 3), normalScale: nrm(.35) }), 1.4), ex - e * .03, .975, CAR_ZC);
     const g = new THREE.Mesh(new THREE.PlaneGeometry(.4, .7), stormGlass); g.position.set(ex - e * .042, 1.35, CAR_ZC); g.rotation.y = -e * Math.PI / 2; scene.add(g);
     const gr = mk(ring(.46, .76, .05, .03, .015), rubber); gr.position.set(ex - e * .041, 1.35, CAR_ZC); gr.rotation.y = -e * Math.PI / 2; scene.add(gr);
     door.userData.end = true;
@@ -566,7 +606,7 @@ function buildScene() {
 
   /* ---------- car cards: plain cream ads, the way the good ones are ---------- */
   const CARDS = {
-    sourcer: ['40,118 job posts in one morning.', 'guess how many she read.', 'sourcer'],
+    sourcer: ['53,887 job posts in one morning.', 'guess how many she read.', 'sourcer'],
     rekindle: ['when did you last call', 'your old mentor?', 'rekindle'],
     knowledge: ['ask it something it doesn\'t know.', 'it will tell you so.', 'knowledge assistant'],
   };
@@ -589,7 +629,7 @@ function buildScene() {
   scene.children.slice(-3).forEach((o) => farSide.add(o.clone()));
 
   /* ---------- strip map above the left door: Work ---------- */
-  const STOPS = [['Columbia', '2024'], ['GHA', '2026'], ['Talent Pipeline', '2026'], ['Graduation', '2027']];
+  const STOPS = [['Sourcer', 'lead engine'], ['Knowledge', 'cite or abstain'], ['Rekindle', 'iMessage agent'], ['Your team', '']];
   const mapTex = canvasTex(1600, 340, (x, w, h) => {
     x.fillStyle = '#f4f1e8'; x.fillRect(0, 0, w, h);
     x.fillStyle = '#16181c'; x.fillRect(0, 0, w, 64); x.fillStyle = '#f4f1e8'; x.font = '600 30px Geist, Arial'; x.fillText('MM  local  ·  all stops so far', 30, 43);
@@ -598,7 +638,7 @@ function buildScene() {
     STOPS.forEach(([n, yr], i) => {
       const px = 160 + i * ((w - 320) / 3), last = i === STOPS.length - 1;
       x.beginPath(); x.arc(px, y, last ? 26 : 20, 0, 7); x.fillStyle = last ? '#16181c' : '#fff'; x.fill(); x.lineWidth = 7; x.strokeStyle = '#16181c'; x.stroke();
-      x.fillStyle = INK; x.textAlign = 'center'; x.font = '600 36px Geist, Arial'; x.fillText(n, px, y - 46); x.font = '500 26px "Geist Mono", monospace'; x.fillStyle = '#5a6676'; x.fillText(last ? yr + ', next stop' : yr, px, y + 68); x.textAlign = 'left';
+      x.fillStyle = INK; x.textAlign = 'center'; x.font = '600 36px Geist, Arial'; x.fillText(n, px, y - 46); x.font = '500 26px "Geist Mono", monospace'; x.fillStyle = '#5a6676'; x.fillText(last ? 'next stop' : yr, px, y + 68); x.textAlign = 'left';
     });
   });
   const mapG = new THREE.Group(); mapG.position.set(-1.5, (COVE.y0 + COVE.y1) / 2 - .005, (COVE.z0 + COVE.z1) / 2 + .01); mapG.rotation.x = coveTilt; scene.add(mapG);
@@ -607,7 +647,7 @@ function buildScene() {
   register('work', mapG);
 
   /* ---------- the sign above the right door: the terminal ---------- */
-  const SCREEN_LINES = [['p', '~ % '], ['', 'sourcer run'], ['d', '  40,118 read · 1,801 scored · top 94'], ['p', '~ % '], ['', 'ask "parental leave?"'], ['a', '  no approved source · refused'], ['p', '~ % '], ['', 'help']];
+  const SCREEN_LINES = [['p', '~ % '], ['', 'sourcer run'], ['d', '  53,887 read · 85 to the model · top 94'], ['p', '~ % '], ['', 'ask "parental leave?"'], ['a', '  no approved source · refused'], ['p', '~ % '], ['', 'help']];
   const typing = { n: 0, cursor: true, blank: false };
   const COLORS = { p: '#ffb347', d: '#c98a3a', a: '#ffd27a', e: '#ff8f8f', '': '#ffcf99' };
   const screenTex = canvasTex(1600, 460, (x, w, h) => {
@@ -681,6 +721,7 @@ function buildScene() {
   let homeView = null, camBusy = false;
   function fit() {
     const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+    if (post) { post.setPixelRatio(Math.min(renderer.getPixelRatio(), 1.5)); post.setSize(w, h); }
     const portrait = w / h < .9;
     // on an upright phone, open wide enough that all three ad cards fit across the screen
     const fov = portrait ? Math.min(92, 70 + 30 * (.9 - w / h)) : 54;
@@ -741,23 +782,24 @@ function buildScene() {
   const concreteTex = canvasTex(1024, 1024, (x, w, h) => { x.fillStyle = '#8f8b84'; x.fillRect(0, 0, w, h); for (let i = 0; i < 14000; i++) { const c = rand(); x.fillStyle = c > .7 ? 'rgba(255,255,255,.12)' : c > .35 ? 'rgba(0,0,0,.14)' : 'rgba(60,50,40,.1)'; x.fillRect(rand() * w, rand() * h, 1 + rand() * 4, 1 + rand() * 4); } x.strokeStyle = 'rgba(0,0,0,.22)'; x.lineWidth = 3; for (let g = 0; g <= w; g += 256) { x.beginPath(); x.moveTo(g, 0); x.lineTo(g, h); x.stroke(); x.beginPath(); x.moveTo(0, g); x.lineTo(w, g); x.stroke(); } });
   concreteTex.wrapS = concreteTex.wrapT = THREE.RepeatWrapping; concreteTex.repeat.set(PLEN / 2.5, 1.6);
   const pDepth = EDGE - WALL;
-  const pFloor = new THREE.Mesh(new THREE.PlaneGeometry(PLEN, pDepth), env(new THREE.MeshStandardMaterial({ map: concreteTex, roughness: .55 }), .35));
+  const pFloor = new THREE.Mesh(new THREE.PlaneGeometry(PLEN, pDepth), env(new THREE.MeshStandardMaterial({ map: tx('concrete_c', PLEN / 3, pDepth / 3) || concreteTex, color: TEX.concrete_c ? '#b4b1aa' : '#ffffff', roughness: .85, roughnessMap: tx('concrete_r', PLEN / 3, pDepth / 3), normalMap: tx('concrete_n', PLEN / 3, pDepth / 3), normalScale: nrm(.8) }), .35));
   pFloor.rotation.x = -Math.PI / 2; pFloor.position.set(PC, 0, (EDGE + WALL) / 2); pFloor.receiveShadow = true; plat.add(pFloor);
   const tactile = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#e8b51f'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(0,0,0,.18)'; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { x.beginPath(); x.arc(16 + c * 32, 16 + r * 32, 7, 0, 7); x.fill(); } });
   tactile.wrapS = tactile.wrapT = THREE.RepeatWrapping; tactile.repeat.set(PLEN / .6, 1);
   const strip = new THREE.Mesh(new THREE.PlaneGeometry(PLEN, .6), env(new THREE.MeshStandardMaterial({ map: tactile, roughness: .6 }), .2)); strip.rotation.x = -Math.PI / 2; strip.position.set(PC, .002, EDGE - .3); plat.add(strip);
   const lip = mk(new THREE.BoxGeometry(PLEN, .06, .08), env(new THREE.MeshStandardMaterial({ color: '#d9d4c8', roughness: .7 }), .2)); lip.position.set(PC, -.03, EDGE + .04); plat.add(lip);
-  const edgeFace = mk(new THREE.BoxGeometry(PLEN, 1.1, .06), env(new THREE.MeshStandardMaterial({ color: '#2a2a2c', roughness: .9 }), .1)); edgeFace.position.set(PC, -.58, EDGE + .03); plat.add(edgeFace);
+  const edgeFace = mk(new THREE.BoxGeometry(PLEN, 1.1, .06), env(new THREE.MeshStandardMaterial({ map: tx('concrete_c', PLEN / 3, .4), color: '#3a3a3c', roughness: .95, normalMap: tx('concrete_n', PLEN / 3, .4) }), .1)); edgeFace.position.set(PC, -.58, EDGE + .03); plat.add(edgeFace);
   // the trackbed and the far tunnel wall
-  const bed = new THREE.Mesh(new THREE.PlaneGeometry(PLEN + 40, 3.4), env(new THREE.MeshStandardMaterial({ color: '#1b1a18', roughness: 1 }), .05)); bed.rotation.x = -Math.PI / 2; bed.position.set(PC, -1.1, .4); plat.add(bed);
+  const bed = new THREE.Mesh(new THREE.PlaneGeometry(PLEN + 40, 3.4), env(new THREE.MeshStandardMaterial({ map: tx('gravel_c', (PLEN + 40) / 1.2, 3.4 / 1.2), color: TEX.gravel_c ? '#5a554f' : '#1b1a18', roughness: 1, normalMap: tx('gravel_n', (PLEN + 40) / 1.2, 3.4 / 1.2), normalScale: nrm(1.2) }), .05)); bed.rotation.x = -Math.PI / 2; bed.position.set(PC, -1.1, .4); plat.add(bed);
   const railMat = env(new THREE.MeshStandardMaterial({ color: '#8a8580', roughness: .3, metalness: .9 }), .6);
   [-.55, .75].forEach((rz) => { const r = mk(new THREE.BoxGeometry(PLEN + 40, .08, .07), railMat); r.position.set(PC, -1.02, rz); plat.add(r); });
   for (let tx = X0 - 20; tx < X1 + 20; tx += .7) { const tie = mk(new THREE.BoxGeometry(.22, .06, 2.0), env(new THREE.MeshStandardMaterial({ color: '#2d2721', roughness: 1 }), .05)); tie.position.set(tx, -1.07, .1); plat.add(tie); }
-  const farWall = new THREE.Mesh(new THREE.PlaneGeometry(PLEN + 40, 4.8), env(new THREE.MeshStandardMaterial({ color: '#2b2e33', roughness: .95 }), .1)); farWall.position.set(PC, 1.3, 2.0); farWall.rotation.y = Math.PI; plat.add(farWall);
+  const farWall = new THREE.Mesh(new THREE.PlaneGeometry(PLEN + 40, 4.8), env(new THREE.MeshStandardMaterial({ map: tx('concrete_c', (PLEN + 40) / 3, 1.6), color: '#3a3d42', roughness: .95, normalMap: tx('concrete_n', (PLEN + 40) / 3, 1.6) }), .1)); farWall.position.set(PC, 1.3, 2.0); farWall.rotation.y = Math.PI; plat.add(farWall);
   // white tile wall with a mosaic trim band
   const tileTex = canvasTex(1024, 512, (x, w, h) => { x.fillStyle = '#d8d3c6'; x.fillRect(0, 0, w, h); for (let ty = 0; ty < h; ty += 64) for (let tx = (ty / 64 % 2) * 64; tx < w + 128; tx += 128) { const g = x.createLinearGradient(0, ty, 0, ty + 60); g.addColorStop(0, '#f6f3ea'); g.addColorStop(1, '#e8e3d6'); x.fillStyle = g; x.fillRect(tx + 3, ty + 3, 122, 58); x.fillStyle = `rgba(255,255,255,${rand() * .25})`; x.fillRect(tx + 8, ty + 6, 60, 6); } });
   tileTex.wrapS = tileTex.wrapT = THREE.RepeatWrapping; tileTex.repeat.set(PLEN / 1.6, 3.6 / .8);
-  const pWall = new THREE.Mesh(new THREE.PlaneGeometry(PLEN, 3.6), env(new THREE.MeshPhysicalMaterial({ map: tileTex, roughness: .25, clearcoat: .6, clearcoatRoughness: .2 }), .5));
+  const tileMat = (rx, ry) => env(new THREE.MeshPhysicalMaterial({ map: tx('tile_c', rx, ry) || tileTex, color: TEX.tile_c ? '#efe7d3' : '#ffffff', roughness: .5, roughnessMap: tx('tile_r', rx, ry), normalMap: tx('tile_n', rx, ry), normalScale: nrm(1), clearcoat: .6, clearcoatRoughness: .2 }), .5);
+  const pWall = new THREE.Mesh(new THREE.PlaneGeometry(PLEN, 3.6), tileMat(PLEN / 1.6, 3.6 / 1.6));
   pWall.position.set(PC, 1.8, WALL); pWall.receiveShadow = true; plat.add(pWall);
   const trimTex = canvasTex(512, 64, (x, w, h) => { x.fillStyle = '#5b2a1c'; x.fillRect(0, 0, w, h); for (let i = 0; i < 600; i++) { x.fillStyle = ['#7a3a22', '#3e1d14', '#a0612e', '#2f4a3a'][i % 4]; x.fillRect(rand() * w, rand() * h, 7, 7); } x.fillStyle = '#c9a24a'; x.fillRect(0, 0, w, 6); x.fillRect(0, h - 6, w, 6); });
   trimTex.wrapS = THREE.RepeatWrapping; trimTex.repeat.set(PLEN, 1);
@@ -765,9 +807,9 @@ function buildScene() {
   const baseBand = new THREE.Mesh(new THREE.PlaneGeometry(PLEN, .22), env(new THREE.MeshStandardMaterial({ color: '#4a2a1e', roughness: .6 }), .2)); baseBand.position.set(PC, .11, WALL + .004); plat.add(baseBand);
   // each end of the platform closes in a tiled wall with the station's name in mosaic, the track running on into the dark beside it
   const endTile = tileTex.clone(); endTile.needsUpdate = true; endTile.repeat.set(pDepth / 1.6, 3.6 / .8);
-  const endMat = env(new THREE.MeshPhysicalMaterial({ map: endTile, roughness: .25, clearcoat: .6, clearcoatRoughness: .2 }), .5);
+  const endMat = TEX.tile_c ? tileMat(pDepth / 1.6, 3.6 / 1.6) : env(new THREE.MeshPhysicalMaterial({ map: endTile, roughness: .25, clearcoat: .6, clearcoatRoughness: .2 }), .5);
   const lintelTile = tileTex.clone(); lintelTile.needsUpdate = true; lintelTile.repeat.set((2.0 - EDGE) / 1.6, .5 / .8);
-  const lintelMat = env(new THREE.MeshPhysicalMaterial({ map: lintelTile, roughness: .3, clearcoat: .5 }), .4);
+  const lintelMat = TEX.tile_c ? tileMat((2.0 - EDGE) / 1.6, .5 / 1.6) : env(new THREE.MeshPhysicalMaterial({ map: lintelTile, roughness: .3, clearcoat: .5 }), .4);
   const nameTex = canvasTex(1600, 400, (c, w, h) => {
     c.fillStyle = '#c9a24a'; c.fillRect(0, 0, w, h); c.fillStyle = '#efe9d8'; c.fillRect(18, 18, w - 36, h - 36);
     c.fillStyle = '#1f3a68'; c.fillRect(34, 34, w - 68, h - 68);
@@ -790,13 +832,13 @@ function buildScene() {
     const lamp = new THREE.PointLight('#fff2dc', 1.6, 5, 1.6); lamp.position.set(0, 2.9, 1.4); g.add(lamp);
   });
   // dark ceiling, steel beams, fluorescent fixtures
-  const pCeil = new THREE.Mesh(new THREE.PlaneGeometry(PLEN + 40, 7.4), env(new THREE.MeshStandardMaterial({ color: '#23262b', roughness: .9 }), .1)); pCeil.rotation.x = Math.PI / 2; pCeil.position.set(PC, 3.6, -1.6); plat.add(pCeil);
-  const beamMat = env(new THREE.MeshStandardMaterial({ color: '#2d3138', roughness: .6, metalness: .4 }), .3);
+  const pCeil = new THREE.Mesh(new THREE.PlaneGeometry(PLEN + 40, 7.4), env(new THREE.MeshStandardMaterial({ map: tx('concrete_c', (PLEN + 40) / 3, 2.5), color: '#33363b', roughness: .95, normalMap: tx('concrete_n', (PLEN + 40) / 3, 2.5) }), .1)); pCeil.rotation.x = Math.PI / 2; pCeil.position.set(PC, 3.6, -1.6); plat.add(pCeil);
+  const beamMat = env(new THREE.MeshStandardMaterial({ color: '#2d3138', roughness: .7, metalness: .4, roughnessMap: tx('paint_r', 1, 4), normalMap: tx('paint_n', 1, 4), normalScale: nrm(.8) }), .3);
   for (let bx = X0; bx < X1; bx += 1.8) { const bm = mk(new THREE.BoxGeometry(.14, .32, 7.4), beamMat); bm.position.set(bx, 3.44, -1.6); plat.add(bm); }
   const fixMat = new THREE.MeshBasicMaterial({ color: '#f2f6ff', toneMapped: false });
   for (let fx = X0 + 1; fx < X1; fx += 2.4) [-2.5, -4.3].forEach((fz) => { const f = new THREE.Mesh(new THREE.BoxGeometry(1.3, .05, .14), fixMat); f.position.set(fx, 3.22, fz); plat.add(f); const hood = mk(new THREE.BoxGeometry(1.4, .08, .22), beamMat); hood.position.set(fx, 3.28, fz); plat.add(hood); });
   // green steel columns
-  const colMat = env(new THREE.MeshPhysicalMaterial({ color: '#2f4a3a', roughness: .45, clearcoat: .5, metalness: .3 }), .5);
+  const colMat = env(new THREE.MeshPhysicalMaterial({ color: '#2f4a3a', roughness: .6, roughnessMap: tx('paint_r', 1, 5), normalMap: tx('paint_n', 1, 5), normalScale: nrm(.9), clearcoat: .35, clearcoatRoughness: .4, metalness: .3 }), .5);
   const platLights = [];
   for (let cx = X0 + 1.2; cx < X1; cx += 2.7) {
     const col = new THREE.Group(); col.position.set(cx, 0, -3.95); plat.add(col);
@@ -904,8 +946,8 @@ function buildScene() {
   const ART = {
     // rules take out most postings before the model reads anything
     funnel(x, line, y0, a) {
-      const rows = [['read', 40118], ['too senior', 26312], ['wrong place', 11128], ['not data or AI', 5593], ['gig work', 2655], ['to the model', 1801]];
-      rows.forEach(([k, v], i) => { const t = ease(a * 1.6 - i * .14), y = y0 + i * 92, bw = (W2 - 120) * Math.sqrt(v / 40118) * t; x.fillStyle = i === rows.length - 1 ? '#a8321f' : line.color; x.globalAlpha = i === rows.length - 1 ? 1 : .4 + .6 * (1 - i / rows.length); x.fillRect(60, y, bw, 44); x.globalAlpha = Math.min(1, t * 2); x.fillStyle = '#1f1b16'; x.font = '400 28px "Courier Prime", monospace'; x.fillText(`${Math.round(v * t).toLocaleString('en-US')}  ${k}`, 60, y + 76); x.globalAlpha = 1; });
+      const rows = [['read', 53887], ['too senior', 21591], ['wrong place', 18463], ['not a target role', 6504], ['gig work', 3025], ['past the rules', 3640]];
+      rows.forEach(([k, v], i) => { const t = ease(a * 1.6 - i * .14), y = y0 + i * 92, bw = (W2 - 120) * Math.sqrt(v / 53887) * t; x.fillStyle = i === rows.length - 1 ? '#a8321f' : line.color; x.globalAlpha = i === rows.length - 1 ? 1 : .4 + .6 * (1 - i / rows.length); x.fillRect(60, y, bw, 44); x.globalAlpha = Math.min(1, t * 2); x.fillStyle = '#1f1b16'; x.font = '400 28px "Courier Prime", monospace'; x.fillText(`${Math.round(v * t).toLocaleString('en-US')}  ${k}`, 60, y + 76); x.globalAlpha = 1; });
     },
     // the risk line climbs as a contact goes quiet, and a nudge fires at the line
     decay(x, line, y0, a) {
@@ -935,7 +977,7 @@ function buildScene() {
         x.globalAlpha = 1;
       });
     },
-    // 405 career sites as a field of dots: most stay dark, a few light up, one becomes the morning text
+    // about a thousand job boards as a field of dots: most stay dark, a few light up, one becomes the morning text
     sites(x, line, y0, a) {
       const cols = 27, rows = 15, gap = 28, rg = 22, picked = new Set([31, 58, 97, 140, 166, 203, 251, 288, 319, 347, 372]), best = 203;
       for (let k = 0; k < cols * rows; k++) {
@@ -949,7 +991,7 @@ function buildScene() {
       const bx = 72 + (best % cols) * gap, by = y0 + 12 + Math.floor(best / cols) * rg, cy = y0 + rows * rg + 30;
       x.globalAlpha = t; x.strokeStyle = '#a8321f'; x.lineWidth = 3; x.beginPath(); x.moveTo(bx, by + 12); x.lineTo(bx, cy); x.stroke();
       x.fillStyle = '#1f1b16'; x.fillRect(60, cy, W2 - 120, 96);
-      x.fillStyle = '#f3ecdc'; x.font = '400 24px "Courier Prime", monospace'; x.fillText('8:00 AM  ·  405 SITES READ', 88, cy + 36);
+      x.fillStyle = '#f3ecdc'; x.font = '400 24px "Courier Prime", monospace'; x.fillText('6:30 AM  ·  1,049 BOARDS READ', 88, cy + 36);
       x.font = '400 32px "Libre Caslon Text", Georgia'; x.fillText('One match worth your morning.', 88, cy + 76);
       x.globalAlpha = 1;
     },
@@ -1055,8 +1097,8 @@ function buildScene() {
     x.fillStyle = '#2c3a6b'; x.fillRect(fx, fy, fw * .4, fh * 7 / 13); x.fillStyle = '#f4f1ea'; for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) x.fillRect(fx + 4 + c * fw * .4 / 6.2, fy + 4 + r * fh * 7 / 13 / 5.4, 2, 2);
   });
   const sideRough = canvasTex(1024, 512, (x, w, h) => { x.fillStyle = '#5a5a5a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++) { const v = rand() > .5 ? 220 : 40; x.fillStyle = `rgba(${v},${v},${v},.08)`; x.fillRect(rand() * w, rand() * h, 1, 15 + rand() * 80); } const gr = x.createLinearGradient(0, h * .6, 0, h); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,.4)'); x.fillStyle = gr; x.fillRect(0, 0, w, h); }, { srgb: false });
-  const sideMat = env(new THREE.MeshPhysicalMaterial({ map: sideTex, metalness: .55, roughness: .4, roughnessMap: sideRough, clearcoat: .2, clearcoatRoughness: .4 }), 2.2);
-  const plainSteel = env(new THREE.MeshPhysicalMaterial({ color: '#b2b6bb', metalness: .55, roughness: .45, roughnessMap: sideRough }), 2);
+  const sideMat = env(new THREE.MeshPhysicalMaterial({ map: sideTex, metalness: .55, roughness: .4, roughnessMap: sideRough, normalMap: tx('steel_n', 6, 3), normalScale: nrm(.25), clearcoat: .2, clearcoatRoughness: .4 }), 2.2);
+  const plainSteel = env(new THREE.MeshPhysicalMaterial({ color: '#b2b6bb', metalness: .55, roughness: .45, roughnessMap: sideRough, normalMap: tx('steel_n', 6, 3), normalScale: nrm(.25) }), 2);
   // a door leaf: brushed, dirtier at the foot, a rubber edge where the two meet
   const leafTex = canvasTex(256, 1024, (x, w, h) => {
     x.fillStyle = '#bcc0c5'; x.fillRect(0, 0, w, h);
@@ -1064,7 +1106,7 @@ function buildScene() {
     const gr = x.createLinearGradient(0, h * .55, 0, h); gr.addColorStop(0, 'rgba(80,62,44,0)'); gr.addColorStop(1, 'rgba(80,62,44,.5)'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
     for (let k = 0; k < 5; k++) { x.fillStyle = `rgba(130,60,30,${.2 + rand() * .2})`; x.fillRect(rand() * w, h * (.82 + rand() * .1), 2, 40 + rand() * 60); }
   });
-  const leafMat = env(new THREE.MeshPhysicalMaterial({ map: leafTex, metalness: .55, roughness: .38, roughnessMap: sideRough }), 2.2);
+  const leafMat = env(new THREE.MeshPhysicalMaterial({ map: leafTex, metalness: .55, roughness: .38, roughnessMap: sideRough, normalMap: tx('steel_n', 6, 3), normalScale: nrm(.25) }), 2.2);
   const gasket = env(new THREE.MeshPhysicalMaterial({ color: '#9a8865', metalness: .35, roughness: .5, clearcoat: .2 }), .8);
   const shell = sideMat;
   // inside, through the glass: grey-white walls, blue benches, ads, a pole, and now and then someone riding home
@@ -1637,7 +1679,8 @@ function buildScene() {
       view.px = cur.px + Math.sin(t * .3) * .04; view.py = cur.py + Math.sin(t * .5) * .015 + bob; view.pz = cur.pz; view.lx = cur.lx; view.ly = cur.ly + bob * .5; view.lz = cur.lz; view.fov = cur.fov;
     }
     stepRats(dt, t);
-    platLights.forEach((l) => { l.intensity = 2.4; }); lbGlow.intensity = 1.2;
+    const dying = reduce || Math.sin(t * .53) < .96 ? 1 : (Math.sin(t * 41) * Math.sin(t * 17.3) > .1 ? 1 : .25);
+    platLights.forEach((l, k) => { l.intensity = 2.4 * (k === 2 ? dying : 1); }); lbGlow.intensity = 1.2;
     stepFlap(dt);
     if (lb.line) {
       lbFrameT += dt;
@@ -1676,7 +1719,13 @@ function buildScene() {
   /* ---------- loop ---------- */
   const clock = new THREE.Clock(); let typeT = 0, blinkT = 0, visible = true;
   document.addEventListener('visibilitychange', () => { visible = !document.hidden; });
-  const power = { k: 0 };
+  const power = { k: 0 }, flick = { k: 1 };
+  function brownout() {
+    if (!reduce && G && mode === 'car' && !open && !camBusy && train.v > .5) {
+      G.timeline().to(flick, { k: .2, duration: .04 }).to(flick, { k: .85, duration: .05 }).to(flick, { k: .05, duration: .08 }).to(flick, { k: .6, duration: .04 }, '+=.12').to(flick, { k: .1, duration: .05 }).to(flick, { k: 1, duration: .45, ease: 'power2.out' }, '+=.1');
+    }
+    if (G && !reduce) G.delayedCall(12 + Math.random() * 12, brownout);
+  }
   function frame() {
     requestAnimationFrame(frame);
     if (!visible) return;
@@ -1685,8 +1734,9 @@ function buildScene() {
     tunnelTex.offset.x += dt * 2.2 * v; // 9 scene units a second, the speed the platform arrives at
     let near = 0;
     runLights.forEach((m) => { m.position.x -= dt * 9 * v; if (m.position.x < -5.5) m.position.x += 10.5; near = Math.max(near, 1 - Math.min(1, Math.abs(m.position.x) / 1.6)); });
-    sweep.intensity = near * 2.2 * power.k * v;
-    stationLight.intensity = station.visible ? 2.4 * (1 - Math.min(1, Math.abs(station.position.x) / 6)) * power.k : 0;
+    const pk = power.k * flick.k;
+    sweep.intensity = near * 2.2 * pk * v;
+    stationLight.intensity = station.visible ? 2.4 * (1 - Math.min(1, Math.abs(station.position.x) / 6)) * pk : 0;
     const rock = reduce || mode !== 'car' ? 0 : .35 + .65 * v;
     if (plat.visible) platformFrame(dt, t);
     mouse.sx += ((open ? 0 : mouse.x) - mouse.sx) * .05; mouse.sy += ((open ? 0 : mouse.y) - mouse.sy) * .05;
@@ -1695,22 +1745,34 @@ function buildScene() {
     camera.position.set(view.px + mouse.sx * .06 * par, view.py + mouse.sy * .03 * par + Math.sin(t * 2.1) * .004 * rock, view.pz);
     look.set(view.lx + mouse.sx * .12 * par, view.ly + mouse.sy * .07 * par, view.lz); camera.lookAt(look);
     camera.rotateZ(Math.sin(t * .9) * .0035 * rock);
-    tubeMat.color.setScalar(.25 + .75 * power.k); fills.forEach((l) => { l.intensity = 1.6 * power.k; }); hemi.intensity = .9 * power.k + .05; key.intensity = 1.4 * power.k; key2.intensity = 1.1 * power.k;
+    tubeMat.color.setScalar(.25 + .75 * pk); fills.forEach((l) => { l.intensity = 1.6 * pk; }); hemi.intensity = .9 * pk + .05; key.intensity = 1.4 * pk; key2.intensity = 1.1 * pk;
     typeT += dt; blinkT += dt;
     if (typeT > (typing.n >= totalChars ? 5 : .05)) { typeT = 0; typing.n = typing.n >= totalChars ? 0 : typing.n + (reduce ? totalChars : 1); screenTex.userData.redraw(); }
     if (blinkT > .5) { blinkT = 0; typing.cursor = !typing.cursor; screenTex.userData.redraw(); }
     if (mode === 'car' && !open && !camBusy) setHover(pick()); else if (open) setHover(null);
     if (hovered && !open) showTip(hovered, mouse.cx, mouse.cy); else if (!open) hideTip();
-    renderer.render(scene, camera);
+    if (post) { post.render(dt); watchSpeed(dt); } else renderer.render(scene, camera);
+  }
+  // watch the first seconds of frames: on a machine that cannot hold the frame rate, give up the occlusion
+  const speed = { n: 0, sum: 0 };
+  function watchSpeed(dt) {
+    if (!post.ao || !post.ao.enabled || speed.n > 240) return;
+    speed.n++; if (speed.n < 60) return; speed.sum += dt;
+    if (speed.n === 240 && speed.sum / 180 > 1 / 45) post.ao.enabled = false;
   }
   function intro() {
     if (reduce || !G) { Object.assign(view, homeView); power.k = 1; station.position.x = 0; frame(); return; }
     Object.assign(view, { ...homeView, pz: homeView.pz - .35, ly: homeView.ly - .05 }); camBusy = true;
     G.to(view, { ...homeView, duration: 2.6, ease: 'power3.inOut', onComplete: () => { camBusy = false; } });
     G.timeline({ delay: .3 }).to(power, { k: .7, duration: .05 }).to(power, { k: .05, duration: .09 }).to(power, { k: .85, duration: .05 }).to(power, { k: .2, duration: .12 }).to(power, { k: 1, duration: .5, ease: 'power2.out' });
-    G.fromTo('.intro > *', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 1, stagger: .1, ease: 'power3.out', delay: 1.3 });
+    if (Split) {
+      G.set('.intro h1', { opacity: 1 });
+      const hs = new Split('.intro h1', { type: 'lines,chars', mask: 'lines' });
+      G.from(hs.chars, { yPercent: 110, duration: 1.1, stagger: .022, ease: 'expo.out', delay: 1.3, onComplete: () => hs.revert() });
+      G.fromTo('.intro > :not(h1)', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', delay: 1.9 });
+    } else G.fromTo('.intro > *', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 1, stagger: .1, ease: 'power3.out', delay: 1.3 });
     // the first stop carries her name
-    train.v = 1; station.visible = false; loopCall = G.delayedCall(.2, arrive);
+    train.v = 1; station.visible = false; loopCall = G.delayedCall(.2, arrive); G.delayedCall(6, brownout);
     frame();
   }
   onStop = (id, i) => setStop(id, i);
@@ -1735,10 +1797,12 @@ if (!renderer) {
     new Promise((r) => setTimeout(r, 2500))
   ]).catch(() => {});
   progress(.3, 'Stand clear of the closing doors');
+  await loadTextures((k) => progress(.3 + .5 * k));
   await nextFrame();
   scene3d = buildScene();
   progress(1, 'Ready');
-  await new Promise((r) => setTimeout(r, reduce ? 0 : 250));
+  // hold the station sign long enough to read it
+  await new Promise((r) => setTimeout(r, reduce ? 0 : 1400));
   loader.classList.add('done');
   scene3d.intro();
   const id = hashId();
