@@ -71,7 +71,7 @@ const LINES = {
     demo: { src: 'assets/demo/sourcer.mp4', poster: 'assets/demo/sourcer.jpg', cap: 'Replay of the Dec 2 morning run, with its real numbers.' },
     proof: [['53,887', 'postings read in one morning'], ['93%', 'set aside before any model call'], ['1,100+', 'tests on every pull request']],
     stops: [
-      { label: 'The idea', title: '53,887 postings in. The right few out.', art: 'sites',
+      { label: 'The idea', title: 'It texts me the jobs worth applying to.', art: 'texts', full: true,
         body: '<p>A lead engine I built for my own search. Every morning it reads about a thousand company job boards through nine job board APIs and a sandboxed browser, sets aside what can\'t fit with plain rules, and has Claude judge the rest against my own work history. The best match comes to me as a morning text.</p>' },
       { label: 'How it decides', title: 'Most postings never reach the model.', art: 'funnel',
         body: '<p>Plain rules go first: on Dec 2, 50,247 of 53,887 postings were set aside before any score, and only 85 new ones needed a model to read them. A budget is checked before every call, and every model answer is validated with exactly one retry.</p><p>It only drops a posting on an explicit signal. A wrong drop is a job I never see.</p>' },
@@ -940,6 +940,8 @@ function buildScene() {
     // the name as large as fits between the bullet and the count
     x.textAlign = 'left'; let ns = 56; x.font = `700 ${ns}px Geist, Arial`; while (x.measureText(line.name).width > W2 - 330 && ns > 34) { ns -= 2; x.font = `700 ${ns}px Geist, Arial`; }
     x.fillText(line.name, 152, 75 + ns * .36);
+    // a full panel brings its own label, title and art, as one moving picture
+    if (st.full) { ART[st.art](x, line, 150, a); return; }
     x.fillStyle = '#a8321f'; x.font = '400 30px "Courier Prime", monospace'; x.fillText(st.label.toUpperCase(), 60, 225);
     x.fillStyle = '#1f1b16'; let fs = 96; x.font = `400 ${fs}px "Old Standard TT", Georgia`;
     let tl = wrapText(x, st.title, W2 - 120); while (tl.length > 3 && fs > 60) { fs -= 6; x.font = `400 ${fs}px "Old Standard TT", Georgia`; tl = wrapText(x, st.title, W2 - 120); }
@@ -966,7 +968,18 @@ function buildScene() {
     });
   }
   const ease = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+  // Sourcer's morning texts play on the poster, drawn into it frame by frame
+  const textsVid = Object.assign(document.createElement('video'), { src: 'assets/demo/sourcer_texts.mp4', muted: true, loop: true, playsInline: true, preload: 'auto' });
+  const textsStill = Object.assign(new Image(), { src: 'assets/demo/sourcer_texts.jpg' });
+  textsStill.onload = () => { if (lb.line) lbTex.userData.redraw(); };
+  const textsOn = () => !!lb.line && !!lb.line.stops[lb.i].full && mode === 'platform';
   const ART = {
+    // the morning text thread, as the phone shows it
+    texts(x, line, y0) {
+      const src = !reduce && textsVid.readyState >= 2 ? textsVid : (textsStill.complete && textsStill.naturalWidth ? textsStill : null);
+      x.fillStyle = '#efe6d0'; x.fillRect(0, y0, W2, H2 - y0);
+      if (src) x.drawImage(src, 0, y0, W2, H2 - y0);
+    },
     // rules take out most postings before the model reads anything
     funnel(x, line, y0, a) {
       const rows = [['read', 53887], ['too senior', 21591], ['wrong place', 18463], ['not a target role', 6504], ['gig work', 3025], ['past the rules', 3640]];
@@ -1707,7 +1720,9 @@ function buildScene() {
     stepFlap(dt);
     if (lb.line) {
       lbFrameT += dt;
-      const moving = lb.roll < 1 || lb.anim < 1;
+      const live = textsOn() && !reduce;
+      if (live && textsVid.paused) textsVid.play().catch(() => {}); else if (!live && !textsVid.paused) textsVid.pause();
+      const moving = lb.roll < 1 || lb.anim < 1 || (live && textsVid.readyState >= 2);
       if (lb.roll < 1) lb.roll = Math.min(1, lb.roll + dt / .9);
       else if (lb.anim < 1) lb.anim = Math.min(1, lb.anim + dt / 2.2);
       if (moving && lbFrameT > 1 / 30) { lbFrameT = 0; lbTex.userData.redraw(); }
