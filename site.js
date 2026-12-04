@@ -969,11 +969,11 @@ function buildScene() {
   }
   const ease = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
   // Sourcer's morning texts play on the poster, drawn into it frame by frame
-  const textsVid = Object.assign(document.createElement('video'), { src: 'assets/demo/sourcer_texts.mp4?v=2', muted: true, loop: true, playsInline: true, preload: 'auto' });
+  const textsVid = Object.assign(document.createElement('video'), { src: 'assets/demo/sourcer_texts.mp4?v=3', muted: true, loop: true, playsInline: true, preload: 'auto' });
   // kept in the page, out of sight, so the browser keeps decoding it
   Object.assign(textsVid.style, { position: 'fixed', width: '1px', height: '1px', opacity: '0', pointerEvents: 'none', left: '0', top: '0' });
   textsVid.setAttribute('aria-hidden', 'true'); document.body.appendChild(textsVid);
-  const textsStill = Object.assign(new Image(), { src: 'assets/demo/sourcer_texts.jpg?v=2' });
+  const textsStill = Object.assign(new Image(), { src: 'assets/demo/sourcer_texts.jpg?v=3' });
   textsStill.onload = () => { if (lb.line) lbTex.userData.redraw(); };
   const textsOn = () => !!lb.line && !!lb.line.stops[lb.i].full && mode === 'platform';
   const ART = {
@@ -1075,7 +1075,10 @@ function buildScene() {
     },
   };
   // the poster face is drawn as two panels on a roll, like the old scrolling lightboxes
-  const lbTex = canvasTex(W2, H2, (x) => {
+  // drawn at 1.6x the layout size so small print stays sharp up close
+  const LBR = 1.6;
+  const lbTex = canvasTex(Math.round(W2 * LBR), Math.round(H2 * LBR), (x) => {
+    x.setTransform(LBR, 0, 0, LBR, 0, 0);
     if (!lb.line) return;
     if (lb.roll >= 1) { panelArt(x, lb.line, lb.i, lb.anim); return; }
     const off = ease(lb.roll) * H2 * lb.dir;
@@ -1301,7 +1304,7 @@ function buildScene() {
   // with rats working the trackbed. Knowledge Assistant hangs on the wall by the newsstand.
   const SPOTS = {
     sourcer: { pos: [2.0, 0, -3.35], ry: null, scale: 1, base: true,
-      desk: { px: -2.0, py: 1.62, pz: -2.15, lx: 3.1, ly: 1.45, lz: -3.6, fov: 50 },
+      desk: { px: -.75, py: 1.57, pz: -2.15, lx: 4.3, ly: 1.38, lz: -3.9, fov: 50 },
       mob: { px: -1.4, py: 1.6, pz: -2.25, lx: 2.0, ly: 1.75, lz: -3.35, fov: 64 } },
     rekindle: { pos: [6.3, -.78, 1.9], ry: Math.PI, scale: 1.35, base: false,
       desk: { px: 5.0, py: 1.55, pz: -1.85, lx: 5.65, ly: .78, lz: 1.0, fov: 58 },
