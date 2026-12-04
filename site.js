@@ -969,8 +969,11 @@ function buildScene() {
   }
   const ease = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
   // Sourcer's morning texts play on the poster, drawn into it frame by frame
-  const textsVid = Object.assign(document.createElement('video'), { src: 'assets/demo/sourcer_texts.mp4', muted: true, loop: true, playsInline: true, preload: 'auto' });
-  const textsStill = Object.assign(new Image(), { src: 'assets/demo/sourcer_texts.jpg' });
+  const textsVid = Object.assign(document.createElement('video'), { src: 'assets/demo/sourcer_texts.mp4?v=2', muted: true, loop: true, playsInline: true, preload: 'auto' });
+  // kept in the page, out of sight, so the browser keeps decoding it
+  Object.assign(textsVid.style, { position: 'fixed', width: '1px', height: '1px', opacity: '0', pointerEvents: 'none', left: '0', top: '0' });
+  textsVid.setAttribute('aria-hidden', 'true'); document.body.appendChild(textsVid);
+  const textsStill = Object.assign(new Image(), { src: 'assets/demo/sourcer_texts.jpg?v=2' });
   textsStill.onload = () => { if (lb.line) lbTex.userData.redraw(); };
   const textsOn = () => !!lb.line && !!lb.line.stops[lb.i].full && mode === 'platform';
   const ART = {
