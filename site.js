@@ -71,7 +71,7 @@ const LINES = {
     demo: { src: 'assets/demo/sourcer.mp4', poster: 'assets/demo/sourcer.jpg', cap: 'Replay of the Dec 2 morning run, with its real numbers.' },
     proof: [['53,887', 'postings read in one morning'], ['93%', 'set aside before any model call'], ['1,100+', 'tests on every pull request']],
     stops: [
-      { label: 'The idea', title: 'It texts me the jobs worth applying to.', art: 'texts', full: true,
+      { label: 'The idea', title: 'It texts me the jobs worth applying to.', art: 'clip', clip: 'sourcer_texts', full: true,
         body: '<p>A lead engine I built for my own search. Every morning it reads about a thousand company job boards through nine job board APIs and a sandboxed browser, sets aside what can\'t fit with plain rules, and has Claude judge the rest against my own work history. The best match comes to me as a morning text.</p>' },
       { label: 'How it decides', title: 'Most postings never reach the model.', art: 'funnel',
         body: '<p>Plain rules go first: on Dec 2, 50,247 of 53,887 postings were set aside before any score, and only 85 new ones needed a model to read them. A budget is checked before every call, and every model answer is validated with exactly one retry.</p><p>It only drops a posting on an explicit signal. A wrong drop is a job I never see.</p>' },
@@ -85,7 +85,7 @@ const LINES = {
     demo: { src: 'assets/demo/rekindle.mp4', poster: 'assets/demo/rekindle.jpg', cap: 'The public demo app on sample contacts: who to reach, a draft, your approval.' },
     proof: [['0.906', 'ROC AUC on people it never saw'], ['112,137', 'moments tested'], ['2 a day', 'check ins at most']],
     stops: [
-      { label: 'The idea', title: 'Notices when people go quiet.', art: 'quiet',
+      { label: 'The idea', title: 'Texts you before a friend drifts.', art: 'clip', clip: 'rekindle_texts', full: true,
         body: '<p>Rekindle predicts which relationships are fading and texts you first in iMessage, with a brief before a meeting or a nudge when someone has gone quiet. Nothing sends without your yes.</p>' },
       { label: 'How it decides', title: 'A nudge only when a silence is unusual.', art: 'decay',
         body: '<p>A model compares each silence with how often the two of you usually talk, so a quiet month means something for a close friend and nothing for an old classmate.</p><p>The agent asks for consent before any model call, and text other people wrote can\'t give it orders.</p>' },
@@ -99,7 +99,7 @@ const LINES = {
     demo: { src: 'assets/demo/knowledge.mp4', poster: 'assets/demo/knowledge.jpg', cap: 'The real app on sample policies: an answer with its source, then a refusal.' },
     proof: [['10 / 10', 'unanswerable questions refused'], ['25 / 25', 'answerable questions answered'], ['64 ms', 'median answer under load']],
     stops: [
-      { label: 'The idea', title: 'It shows the source, or says it doesn\'t know.', art: 'source',
+      { label: 'The idea', title: 'Cites the policy, or refuses.', art: 'clip', clip: 'knowledge_ui', full: true,
         body: '<p>A workspace where a team asks questions about its own policies and gets back the exact approved passage that answers them. When two policies disagree it shows both, and when nothing covers the question it refuses instead of guessing.</p>' },
       { label: 'How it decides', title: 'Quote it, flag it, or refuse.', art: 'qa',
         body: '<p>Search finds the passages first. If they don\'t cover the question, it refuses. If two policies give different answers, it shows both until an admin decides which one wins. With Claude turned on, every claim has to cite an exact quote.</p><p>Hybrid semantic search scored a little higher, but a significance test showed the gap was noise, so the simpler keyword search stays the default.</p>' },
@@ -941,7 +941,7 @@ function buildScene() {
     x.textAlign = 'left'; let ns = 56; x.font = `700 ${ns}px Geist, Arial`; while (x.measureText(line.name).width > W2 - 330 && ns > 34) { ns -= 2; x.font = `700 ${ns}px Geist, Arial`; }
     x.fillText(line.name, 152, 75 + ns * .36);
     // a full panel brings its own label, title and art, as one moving picture
-    if (st.full) { ART[st.art](x, line, 150, a); return; }
+    if (st.full) { ART[st.art](x, line, 150, a, st); return; }
     x.fillStyle = '#a8321f'; x.font = '400 30px "Courier Prime", monospace'; x.fillText(st.label.toUpperCase(), 60, 225);
     x.fillStyle = '#1f1b16'; let fs = 96; x.font = `400 ${fs}px "Old Standard TT", Georgia`;
     let tl = wrapText(x, st.title, W2 - 120); while (tl.length > 3 && fs > 60) { fs -= 6; x.font = `400 ${fs}px "Old Standard TT", Georgia`; tl = wrapText(x, st.title, W2 - 120); }
@@ -968,18 +968,24 @@ function buildScene() {
     });
   }
   const ease = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
-  // Sourcer's morning texts play on the poster, drawn into it frame by frame
-  const textsVid = Object.assign(document.createElement('video'), { src: 'assets/demo/sourcer_texts.mp4?v=3', muted: true, loop: true, playsInline: true, preload: 'auto' });
-  // kept in the page, out of sight, so the browser keeps decoding it
-  Object.assign(textsVid.style, { position: 'fixed', width: '1px', height: '1px', opacity: '0', pointerEvents: 'none', left: '0', top: '0' });
-  textsVid.setAttribute('aria-hidden', 'true'); document.body.appendChild(textsVid);
-  const textsStill = Object.assign(new Image(), { src: 'assets/demo/sourcer_texts.jpg?v=3' });
-  textsStill.onload = () => { if (lb.line) lbTex.userData.redraw(); };
-  const textsOn = () => !!lb.line && !!lb.line.stops[lb.i].full && mode === 'platform';
+  // each project's first panel is a short loop of its interface, drawn into the poster frame by frame
+  const CLIPS = {};
+  function clip(name) {
+    if (CLIPS[name]) return CLIPS[name];
+    const v = Object.assign(document.createElement('video'), { src: `assets/demo/${name}.mp4?v=4`, muted: true, loop: true, playsInline: true, preload: 'auto' });
+    // kept in the page, out of sight, so the browser keeps decoding it
+    Object.assign(v.style, { position: 'fixed', width: '1px', height: '1px', opacity: '0', pointerEvents: 'none', left: '0', top: '0' });
+    v.setAttribute('aria-hidden', 'true'); document.body.appendChild(v);
+    const still = Object.assign(new Image(), { src: `assets/demo/${name}.jpg?v=4` });
+    still.onload = () => { if (lb.line) lbTex.userData.redraw(); };
+    return (CLIPS[name] = { v, still });
+  }
+  const liveClip = () => { if (!lb.line || mode !== 'platform') return null; const st = lb.line.stops[lb.i]; return st.full ? clip(st.clip).v : null; };
   const ART = {
-    // the morning text thread, as the phone shows it
-    texts(x, line, y0) {
-      const src = !reduce && textsVid.readyState >= 2 ? textsVid : (textsStill.complete && textsStill.naturalWidth ? textsStill : null);
+    // the interface loop, or its first frame while it loads or when motion is reduced
+    clip(x, line, y0, a, st) {
+      const { v, still } = clip(st.clip);
+      const src = !reduce && v.readyState >= 2 ? v : (still.complete && still.naturalWidth ? still : null);
       x.fillStyle = '#efe6d0'; x.fillRect(0, y0, W2, H2 - y0);
       if (src) x.drawImage(src, 0, y0, W2, H2 - y0);
     },
@@ -999,75 +1005,17 @@ function buildScene() {
       for (let k = 0; k <= 100 * end; k++) { const u = k / 100, px = 60 + u * w, py = Math.min(y0 + h, f(u)); k ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke();
       if (end > .62) { x.fillStyle = '#a8321f'; x.beginPath(); x.arc(60 + .62 * w, th, 14, 0, 7); x.fill(); x.fillStyle = '#1f1b16'; x.font = 'italic 400 32px "Libre Caslon Text", Georgia'; x.fillText('a check in, then back to normal', 60, y0 + h + 60); }
     },
-    // three questions: one answered with its source, one conflict, one refusal
+    // the three things it can do with a question, one big mark each
     qa(x, line, y0, a) {
-      const cards = [
-        ['How many days can I work remotely?', 'Two days a week, with manager approval.', 'Remote work policy, section 2', '#2f6b45'],
-        ['What is the daily meal limit?', '$75 in one policy, $90 in another.', 'Conflict flagged for an admin', '#b7791f'],
-        ['How much parental leave do we get?', 'No approved document covers this.', 'Refused, nothing to quote', '#a8321f'],
-      ];
-      cards.forEach(([q, ans, src, col], i) => {
-        const t = ease(a * 2.2 - i * .45), y = y0 + i * 170; if (t <= 0) return;
-        x.globalAlpha = t;
-        x.fillStyle = '#1f1b16'; x.font = 'italic 400 30px "Libre Caslon Text", Georgia'; x.fillText(q, 60, y + 10);
-        x.fillStyle = col; x.fillRect(60, y + 30, 6, 100);
-        x.fillStyle = '#1f1b16'; x.font = '400 34px "Old Standard TT", Georgia'; wrapText(x, ans, W2 - 160).slice(0, 2).forEach((l, k) => x.fillText(l, 86, y + 70 + k * 40));
-        x.fillStyle = col; x.font = '400 24px "Courier Prime", monospace'; x.fillText(src.toUpperCase(), 86, y + 124);
+      const rows = [['✓', 'QUOTE', 'the approved passage', '#2f6b45'], ['!', 'FLAG', 'when two policies disagree', '#b7791f'], ['✕', 'REFUSE', 'when nothing covers it', '#a8321f']];
+      rows.forEach(([m, k, sub, col], i) => {
+        const t = ease(a * 2.2 - i * .4), y = y0 + 20 + i * 180; if (t <= 0) return;
+        x.globalAlpha = t; x.fillStyle = col; x.beginPath(); x.arc(120, y + 60, 60 * (.8 + .2 * t), 0, 7); x.fill();
+        x.fillStyle = '#fff'; x.font = '700 64px Geist, Arial'; x.textAlign = 'center'; x.fillText(m, 120, y + 83); x.textAlign = 'left';
+        x.fillStyle = col; x.font = '700 64px Geist, Arial'; x.fillText(k, 220, y + 58);
+        x.fillStyle = '#1f1b16'; x.font = '400 32px "Libre Caslon Text", Georgia'; x.fillText(sub, 222, y + 106);
         x.globalAlpha = 1;
       });
-    },
-    // about a thousand job boards as a field of dots: most stay dark, a few light up, one becomes the morning text
-    sites(x, line, y0, a) {
-      const cols = 27, rows = 15, gap = 28, rg = 22, picked = new Set([31, 58, 97, 140, 166, 203, 251, 288, 319, 347, 372]), best = 203;
-      for (let k = 0; k < cols * rows; k++) {
-        const c = k % cols, r = Math.floor(k / cols), t = ease(a * 2 - (c + r) / 40); if (t <= 0) continue;
-        const on = picked.has(k) && a > .45, px = 72 + c * gap, py = y0 + 12 + r * rg;
-        x.globalAlpha = t; x.fillStyle = k === best && a > .6 ? '#a8321f' : on ? line.color : 'rgba(31,27,22,.18)';
-        x.beginPath(); x.arc(px, py, k === best && a > .6 ? 10 : on ? 8 : 5, 0, 7); x.fill();
-      }
-      x.globalAlpha = 1;
-      const t = ease(a * 1.6 - .9); if (t <= 0) return;
-      const bx = 72 + (best % cols) * gap, by = y0 + 12 + Math.floor(best / cols) * rg, cy = y0 + rows * rg + 30;
-      x.globalAlpha = t; x.strokeStyle = '#a8321f'; x.lineWidth = 3; x.beginPath(); x.moveTo(bx, by + 12); x.lineTo(bx, cy); x.stroke();
-      x.fillStyle = '#1f1b16'; x.fillRect(60, cy, W2 - 120, 96);
-      x.fillStyle = '#f3ecdc'; x.font = '400 24px "Courier Prime", monospace'; x.fillText('6:30 AM  ·  1,049 BOARDS READ', 88, cy + 36);
-      x.font = '400 32px "Libre Caslon Text", Georgia'; x.fillText('One match worth your morning.', 88, cy + 76);
-      x.globalAlpha = 1;
-    },
-    // the same five weeks of silence, read against two different habits
-    quiet(x, line, y0, a) {
-      const w = W2 - 120, rowsY = [y0 + 40, y0 + 290];
-      const ppl = [
-        ['A close friend', [0, .06, .12, .17, .23, .29, .35, .41, .47], 'Quiet 5 weeks. Unusual.', '#a8321f'],
-        ['An old classmate', [0, .44], 'Quiet 5 weeks. Normal.', '#6a5f50'],
-      ];
-      ppl.forEach(([who, ticks, verdict, col], i) => {
-        const y = rowsY[i], t = ease(a * 1.6 - i * .35); if (t <= 0) return;
-        x.globalAlpha = t; x.fillStyle = '#1f1b16'; x.font = 'italic 400 32px "Libre Caslon Text", Georgia'; x.fillText(who, 60, y);
-        x.strokeStyle = 'rgba(31,27,22,.35)'; x.lineWidth = 2; x.beginPath(); x.moveTo(60, y + 70); x.lineTo(60 + w * t, y + 70); x.stroke();
-        x.fillStyle = line.color; ticks.forEach((u) => { if (u <= t) x.fillRect(60 + u * w - 3, y + 44, 6, 52); });
-        if (t > .95) {
-          const g0 = 60 + .78 * w, g1 = 60 + w; x.fillStyle = col; x.globalAlpha = .12; x.fillRect(g0, y + 40, g1 - g0, 60); x.globalAlpha = 1;
-          x.strokeStyle = col; x.lineWidth = 3; x.beginPath(); x.moveTo(g0, y + 118); x.lineTo(g0, y + 128); x.lineTo(g1, y + 128); x.lineTo(g1, y + 118); x.stroke();
-          x.fillStyle = col; x.font = '400 26px "Courier Prime", monospace'; x.textAlign = 'right'; x.fillText(verdict.toUpperCase(), g1, y + 170); x.textAlign = 'left';
-        }
-        x.globalAlpha = 1;
-      });
-    },
-    // a question, and the line of the policy that answers it, highlighted where it sits
-    source(x, line, y0, a) {
-      const t1 = ease(a * 2), t2 = ease(a * 1.6 - .5);
-      x.globalAlpha = t1; x.fillStyle = '#1f1b16'; x.font = 'italic 400 34px "Libre Caslon Text", Georgia'; x.fillText('How far ahead do I book flights?', 60, y0 + 20);
-      x.font = '400 40px "Old Standard TT", Georgia'; x.fillText('At least 14 days before travel.', 60, y0 + 84);
-      x.fillStyle = line.color; x.font = '400 26px "Courier Prime", monospace'; x.fillText('[1] TRAVEL POLICY, SECTION 4', 60, y0 + 126);
-      x.globalAlpha = t2; const py = y0 + 170;
-      x.fillStyle = '#fbf7ec'; x.fillRect(60, py, W2 - 120, 330); x.strokeStyle = 'rgba(31,27,22,.3)'; x.lineWidth = 2; x.strokeRect(60, py, W2 - 120, 330);
-      x.fillStyle = '#1f1b16'; x.font = '700 22px "Courier Prime", monospace'; x.fillText('TRAVEL POLICY  ·  APPROVED', 88, py + 44);
-      [0, 1, 2, 4, 5].forEach((r) => { x.fillStyle = 'rgba(31,27,22,.16)'; x.fillRect(88, py + 80 + r * 44, (W2 - 176) * (r === 2 ? .6 : r === 5 ? .45 : 1), 14); });
-      x.fillStyle = line.color; x.globalAlpha = t2 * .22; x.fillRect(80, py + 200, W2 - 160, 50); x.globalAlpha = t2;
-      x.fillStyle = '#1f1b16'; x.font = '400 28px "Libre Caslon Text", Georgia'; x.fillText('Flights must be booked at least 14 days', 92, py + 234);
-      x.fillStyle = line.color; x.fillRect(80, py + 200, 5, 50);
-      x.globalAlpha = 1;
     },
     // three numbers, set big
     proof(x, line, y0, a) {
@@ -1310,7 +1258,7 @@ function buildScene() {
       desk: { px: 5.0, py: 1.55, pz: -1.85, lx: 5.65, ly: .78, lz: 1.0, fov: 58 },
       mob: { px: 6.3, py: 1.66, pz: -2.1, lx: 6.3, ly: .75, lz: 1.6, fov: 72 } },
     knowledge: { pos: [13.45, 0, WALL + .09], ry: 0, scale: 1, base: false,
-      desk: { px: 12.4, py: 1.62, pz: -2.0, lx: 14.5, ly: 1.42, lz: -5.0, fov: 50 },
+      desk: { px: 12.85, py: 1.5, pz: -2.2, lx: 14.35, ly: 1.42, lz: -5.3, fov: 50 },
       // on a phone, stand back so the poster and the newsstand beside it share the screen
       mob: { px: 13.95, py: 1.6, pz: -1.6, lx: 13.95, ly: 1.75, lz: -5.3, fov: 78 } },
   };
@@ -1726,9 +1674,9 @@ function buildScene() {
     stepFlap(dt);
     if (lb.line) {
       lbFrameT += dt;
-      const live = textsOn() && !reduce;
-      if (live && textsVid.paused) textsVid.play().catch(() => {}); else if (!live && !textsVid.paused) textsVid.pause();
-      const moving = lb.roll < 1 || lb.anim < 1 || (live && textsVid.readyState >= 2);
+      const live = reduce ? null : liveClip();
+      for (const { v } of Object.values(CLIPS)) { if (v === live) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); }
+      const moving = lb.roll < 1 || lb.anim < 1 || (live && live.readyState >= 2);
       if (lb.roll < 1) lb.roll = Math.min(1, lb.roll + dt / .9);
       else if (lb.anim < 1) lb.anim = Math.min(1, lb.anim + dt / 2.2);
       if (moving && lbFrameT > 1 / 30) { lbFrameT = 0; lbTex.userData.redraw(); }
