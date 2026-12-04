@@ -73,15 +73,13 @@ ol li:hover b{color:var(--accent)}
     <p><strong>10 of 10 unanswerable questions refused, 25 of 25 answerable ones answered</strong>, on 60 labelled questions with a held out set. Every workspace is locked twice, in the app and in Postgres row level security, with 85 backend tests, 8 browser tests and a threat model in CI. <a href="https://github.com/marinasofia/knowledge-assistant">Code on GitHub</a>.</p>
     <figure class="demo"><video src="assets/demo/knowledge.mp4" poster="assets/demo/knowledge.jpg" controls muted loop playsinline preload="none"></video><figcaption>The real app on sample policies: an answer with its source, then a refusal.</figcaption></figure>
     <p class="chips">Python · FastAPI · PostgreSQL · pgvector · React · Claude</p></li>
-  <li id="rekindle"><b>Rekindle</b><time>2026</time>
-    <p>Predicts which relationships are fading and texts you first in iMessage. It drafts what to say and sends from your own number only after you reply yes. The agent asks for consent before any model call, handles STOP and PAUSE before the model sees a message, and fences off text other people wrote so a contact can't steer it.</p>
-    <p><strong>0.906 ROC AUC on people the model never saw</strong>, across 112,137 moments, measured inside the private agent. A SEND rate measures which drafts get sent and answered, without storing message text. <a href="https://github.com/marinasofia/relationship-app">The demo app is on GitHub</a>, running on sample contacts.</p>
-    <figure class="demo"><video src="assets/demo/rekindle.mp4" poster="assets/demo/rekindle.jpg" controls muted loop playsinline preload="none"></video><figcaption>The public demo app on sample contacts: who to reach, a draft, your approval.</figcaption></figure>
-    <p class="chips">TypeScript · Python · scikit-learn · Supabase · Postgres · Claude · iMessage</p></li>
-  <li id="statement-agent"><b>Statement Agent</b>
-    <p>LangGraph agent that extracts PDF bank statements to Excel and trusts a number only when the balances reconcile. <a href="https://github.com/marinasofia/statement-agent">Code on GitHub</a>.</p></li>
-  <li id="bank-churn-model"><b>Bank Churn Model</b>
-    <p>Class weighted logistic regression with a fairness audit by gender and income. <a href="https://github.com/marinasofia/bank-churn-model">Code on GitHub</a>.</p></li>
+  <li id="rekindle"><b>Relationship App</b><time>2026</time>
+    <p>Network analytics for people who meet a lot of people. Every contact gets a warmth score from 0 to 100, a focus list ranks who needs attention first with a plain reason, and an analytics page tracks network health, follow up rate, a 12 week warmth trend and results per event. A silence only counts when it breaks that person's usual rhythm, and never before 45 days.</p>
+    <p><strong>0.906 ROC AUC on people the model never saw</strong>, across 112,137 moments, measured in a private version. <a href="https://github.com/marinasofia/relationship-app">The demo app is on GitHub</a>, running on sample contacts.</p>
+    <figure class="demo"><video src="assets/demo/relationship.mp4" poster="assets/demo/relationship.jpg" controls muted loop playsinline preload="none"></video><figcaption>The public demo on 200 sample contacts: focus list, network health, rhythm, event results and the orbit.</figcaption></figure>
+    <p class="chips">TypeScript · React · Python · scikit-learn · Postgres · Vitest</p></li>
+  <li id="yc-gap-map"><b>YC Gap Map</b>
+    <p>6,331 YC companies embedded by what they do and clustered into 63 markets, with the empty space and the graveyards between them, survival analysis and a dbt warehouse with 132 tests. <a href="https://marinasofia.github.io/yc-gap-map/">Live map</a>, <a href="https://github.com/marinasofia/yc-gap-map">code on GitHub</a>.</p></li>
 </ol>
 
 <h2>Experience</h2>

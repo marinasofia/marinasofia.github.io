@@ -21,7 +21,7 @@ const INK = '#141b25';
 /* ================= content ================= */
 const LABEL = {
   about: ['About', 'Today\'s paper'], work: ['Work', 'Strip map'], terminal: ['Terminal', 'Sign'], contact: ['Contact', 'Payphone'],
-  sourcer: ['01 Sourcer', 'Lead engine'], knowledge: ['02 Knowledge Assistant', 'Cite or abstain'], rekindle: ['03 Rekindle', 'iMessage agent']
+  sourcer: ['01 Sourcer', 'Lead engine'], knowledge: ['02 Knowledge Assistant', 'Cite or abstain'], rekindle: ['03 Relationship App', 'Network analytics']
 };
 const KIND = { about: 'sheet', work: 'sheet', contact: 'sheet', sourcer: 'platform', knowledge: 'platform', rekindle: 'platform', terminal: 'term' };
 
@@ -47,9 +47,8 @@ const HTML = {
     <ol class="stops side">
       <li><i aria-hidden="true"></i><button type="button" data-go="sourcer"><b>Sourcer</b><time>2026 · transfer here</time><small>A lead engine that reads about a thousand job boards every morning.</small></button></li>
       <li><i aria-hidden="true"></i><button type="button" data-go="knowledge"><b>Knowledge Assistant</b><time>2026 · transfer here</time><small>Policy answers that cite the exact passage, or refuse.</small></button></li>
-      <li><i aria-hidden="true"></i><button type="button" data-go="rekindle"><b>Rekindle</b><time>2026 · private project</time><small>An iMessage agent that texts you first. 0.906 ROC AUC decay model.</small></button></li>
-      <li><i aria-hidden="true"></i><a href="https://github.com/marinasofia/statement-agent" target="_blank" rel="noopener"><b>Statement Agent</b><time>Code on GitHub ↗</time><small>LangGraph agent that extracts PDF bank statements to Excel and trusts a number only when the balances reconcile.</small></a></li>
-      <li><i aria-hidden="true"></i><a href="https://github.com/marinasofia/bank-churn-model" target="_blank" rel="noopener"><b>Bank Churn Model</b><time>Code on GitHub ↗</time><small>Class weighted logistic regression with a fairness audit by gender and income.</small></a></li>
+      <li><i aria-hidden="true"></i><button type="button" data-go="rekindle"><b>Relationship App</b><time>2026 · transfer here</time><small>Network analytics: who is going cold, and who to call first.</small></button></li>
+      <li><i aria-hidden="true"></i><a href="https://marinasofia.github.io/yc-gap-map/" target="_blank" rel="noopener"><b>YC Gap Map</b><time>Live map ↗</time><small>6,331 YC companies clustered into 63 markets, with the gaps and graveyards between them.</small></a></li>
     </ol>
     <p class="strip-foot">Message me on LinkedIn.</p>
   </div>`,
@@ -80,17 +79,17 @@ const LINES = {
     ],
   },
   rekindle: {
-    bullet: '3', color: '#a8321f', name: 'REKINDLE', sub: 'IMESSAGE AGENT', next: 'sourcer',
-    stack: ['TypeScript', 'Python', 'scikit-learn', 'Supabase', 'Postgres', 'Claude'], code: 'https://github.com/marinasofia/relationship-app',
-    demo: { src: 'assets/demo/rekindle.mp4', poster: 'assets/demo/rekindle.jpg', cap: 'The public demo app on sample contacts: who to reach, a draft, your approval.' },
-    proof: [['0.906', 'ROC AUC on people it never saw'], ['112,137', 'moments tested'], ['2 a day', 'check ins at most']],
+    bullet: '3', color: '#a8321f', name: 'RELATIONSHIP APP', sub: 'NETWORK ANALYTICS', next: 'sourcer',
+    stack: ['TypeScript', 'React', 'Python', 'scikit-learn', 'Postgres', 'Vitest'], code: 'https://github.com/marinasofia/relationship-app',
+    demo: { src: 'assets/demo/relationship.mp4', poster: 'assets/demo/relationship.jpg', cap: 'The public demo on 200 sample contacts: focus list, network health, rhythm, event results and the orbit.' },
+    proof: [['0.906', 'ROC AUC on people it never saw'], ['112,137', 'moments tested'], ['45 days', 'of silence before any alert']],
     stops: [
-      { label: 'The idea', title: 'Texts you before a friend drifts.', art: 'clip', clip: 'rekindle_texts', full: true,
-        body: '<p>Rekindle predicts which relationships are fading and texts you first in iMessage, with a brief before a meeting or a nudge when someone has gone quiet. Nothing sends without your yes.</p>' },
-      { label: 'How it decides', title: 'A nudge only when a silence is unusual.', art: 'decay',
-        body: '<p>A model compares each silence with how often the two of you usually talk, so a quiet month means something for a close friend and nothing for an old classmate.</p><p>The agent asks for consent before any model call, and text other people wrote can\'t give it orders.</p>' },
+      { label: 'The idea', title: 'Who to call next, and why.', art: 'clip', clip: 'relationship_ui', full: true,
+        body: '<p>Network analytics for people who meet a lot of people. Every contact gets a warmth score from 0 to 100, a focus list ranks who needs attention first with a plain reason, and the analytics page tracks network health, follow up rate and a 12 week warmth trend.</p>' },
+      { label: 'How it decides', title: 'A silence counts only when it\'s unusual.', art: 'decay',
+        body: '<p>The score compares each silence with how often the two of you usually talk, so a quiet month means something for a close friend and nothing for an old classmate.</p><p>It never raises an alarm before 45 days of silence, or while the silence is still inside that rhythm.</p>' },
       { label: 'The proof', title: 'Tested on people it never saw.', art: 'proof',
-        body: '<p>The model was scored on people held out of training entirely, and its risk scores are tuned so a 70% risk means about 70%. Drafts are judged by how many actually get sent.</p><p>The model and these numbers live in the private agent. The public demo app runs on sample contacts.</p>' },
+        body: '<p>The model was scored on people held out of training entirely, and its risk scores are tuned so a 70% risk means about 70%.</p><p>The model and these numbers live in a private version. The public demo runs on 200 sample contacts with simple rules.</p>' },
     ],
   },
   knowledge: {
@@ -284,7 +283,7 @@ const CMDS = {
   <span class="p">whoami</span>             who I am, in two lines
   <span class="p">ls</span>                 what's on this machine
   <span class="p">projects</span>           the three projects
-  <span class="p">open</span> <span class="d">name</span>          open sourcer, knowledge, rekindle, work, about or contact
+  <span class="p">open</span> <span class="d">name</span>          open sourcer, knowledge, relationship, work, about or contact
   <span class="p">ask</span> <span class="d">question</span>     ask the knowledge assistant a sample question
   <span class="p">work</span>               where to find my experience
   <span class="p">contact</span>            how to reach me
@@ -295,7 +294,8 @@ BBA in Computer Information Systems, minor in Computer Science.`),
   ls: (a) => a[0] && a[0].startsWith('proj') ? CMDS.projects() : print(`about.txt   work.txt   contact.txt   <span class="a">projects/</span>`),
   projects: () => print(`<span class="a">sourcer/</span>     lead engine, ~1,000 job boards read every morning   ${goBtn('sourcer', 'open')}
 <span class="a">knowledge/</span>   policy answers that cite the passage, or refuse   ${goBtn('knowledge', 'open')}
-<span class="a">rekindle/</span>    iMessage agent, 0.906 ROC AUC decay model, private project   ${goBtn('rekindle', 'open')}`),
+<span class="a">relationship/</span> network analytics, who is going cold and why   ${goBtn('rekindle', 'open')}
+<span class="a">yc-gap-map/</span>  6,331 YC companies in 63 markets   <a href="https://marinasofia.github.io/yc-gap-map/" target="_blank" rel="noopener">live map ↗</a>`),
   work: () => print(`roles and dates are on <a href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a>
 <span class="d">${goBtn('work', 'open the notepad')} for projects and recognition</span>`),
   contact: () => print(`linkedin  <a href="${LINKEDIN}" target="_blank" rel="noopener">marinasofiaml</a>
@@ -311,9 +311,9 @@ Rules go first and the model goes last.`);
   },
   resume: () => print(`No resume here. Message me on <a href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a>.`),
   open: (a) => {
-    const n = (a[0] || '').toLowerCase().replace(/\/$/, '').replace(/^knowledge.*/, 'knowledge');
-    if (!KIND[n] || n === 'terminal') return print(`open: ${esc(a[0] || '')}: unknown. Try sourcer, knowledge, rekindle, work, about or contact.`, 'e');
-    print(`<span class="d">opening ${n}</span>`); setTimeout(() => navigate(n), 350);
+    const n = (a[0] || '').toLowerCase().replace(/\/$/, '').replace(/^knowledge.*/, 'knowledge').replace(/^relationship.*/, 'rekindle');
+    if (!KIND[n] || n === 'terminal') return print(`open: ${esc(a[0] || '')}: unknown. Try sourcer, knowledge, relationship, work, about or contact.`, 'e');
+    print(`<span class="d">opening ${n === 'rekindle' ? 'relationship app' : n}</span>`); setTimeout(() => navigate(n), 350);
   },
   ask: async (a) => {
     const q = a.join(' ').replace(/["?]/g, '').toLowerCase();
@@ -330,12 +330,12 @@ Rules go first and the model goes last.`);
   stops: () => CMDS.work(),
   sudo: () => print(`Permission denied. LinkedIn works better: <a href="${LINKEDIN}" target="_blank" rel="noopener">marinasofiaml</a>`, 'e'),
 };
-CMDS.sourcer = () => CMDS.open(['sourcer']); CMDS.rekindle = () => CMDS.open(['rekindle']); CMDS.knowledge = () => CMDS.open(['knowledge']);
+CMDS.sourcer = () => CMDS.open(['sourcer']); CMDS.rekindle = CMDS.relationship = () => CMDS.open(['rekindle']); CMDS.knowledge = () => CMDS.open(['knowledge']);
 CMDS.about = () => CMDS.open(['about']); CMDS.pwd = () => print('~'); CMDS['?'] = CMDS.help;
 CMDS.cd = (a) => { const n = (a[0] || '').replace(/^\.\//, ''); if (!n || n === '~' || n === '..') return print('~'); CMDS.open([n]); };
-CMDS.man = CMDS.help; CMDS.ls = ((ls) => (a) => (a[0] && /^(sourcer|rekindle|knowledge)/.test(a[0]) ? CMDS.open(a) : ls(a)))(CMDS.ls);
+CMDS.man = CMDS.help; CMDS.ls = ((ls) => (a) => (a[0] && /^(sourcer|rekindle|relationship|knowledge)/.test(a[0]) ? CMDS.open(a) : ls(a)))(CMDS.ls);
 // forgive the way people actually type: "sourcer/", "./rekindle", "Knowledge Assistant", "cd sourcer"
-const ALIAS = { 'knowledge-assistant': 'knowledge', knowledgeassistant: 'knowledge', assistant: 'knowledge', rag: 'knowledge', resume: 'resume', 'resume.pdf': 'resume', projects: 'projects', 'projects/': 'projects' };
+const ALIAS = { 'knowledge-assistant': 'knowledge', knowledgeassistant: 'knowledge', assistant: 'knowledge', rag: 'knowledge', 'relationship-app': 'relationship', relationshipapp: 'relationship', resume: 'resume', 'resume.pdf': 'resume', projects: 'projects', 'projects/': 'projects' };
 function normalize(word) { const w = word.toLowerCase().replace(/^\.\//, '').replace(/\/+$/, '').replace(/\.txt$/, ''); return ALIAS[w] || w; }
 tform.addEventListener('submit', (e) => {
   e.preventDefault();
@@ -346,6 +346,7 @@ tform.addEventListener('submit', (e) => {
   const words = raw.split(/\s+/);
   let [c, ...a] = words;
   if (/^knowledge assistant$/i.test(raw)) { c = 'knowledge'; a = []; }
+  if (/^relationship app$/i.test(raw)) { c = 'relationship'; a = []; }
   const name = normalize(c);
   const fn = CMDS[name] || (['work', 'about', 'contact'].includes(name) ? CMDS[name] : null);
   if (fn) { fn(a); return; }
@@ -629,14 +630,15 @@ function buildScene() {
 
   /* ---------- car cards: plain cream ads, the way the good ones are ---------- */
   const CARDS = {
-    sourcer: ['53,887 job posts in one morning.', 'guess how many she read.', 'sourcer'],
-    rekindle: ['when did you last call', 'your old mentor?', 'rekindle'],
-    knowledge: ['ask it something it doesn\'t know.', 'it will tell you so.', 'knowledge assistant'],
+    sourcer: ['53,887 job posts a morning.', 'one text with the best match.', 'sourcer'],
+    rekindle: ['200 contacts. who is going cold,', 'and who to call first.', 'relationship app'],
+    knowledge: ['every answer quotes its source.', 'no source, no answer.', 'knowledge assistant'],
   };
   const cardTex = (id) => canvasTex(1400, 700, (x, w, h) => {
     x.fillStyle = '#f1ece1'; x.fillRect(0, 0, w, h);
     const [a, b, brand] = CARDS[id];
-    x.fillStyle = '#1b1b1b'; x.font = '400 84px Geist, Arial';
+    x.fillStyle = '#1b1b1b'; let fs = 84; x.font = `400 ${fs}px Geist, Arial`;
+    while (Math.max(x.measureText(a).width, x.measureText(b).width) > w - 180 && fs > 56) { fs -= 4; x.font = `400 ${fs}px Geist, Arial`; }
     x.fillText(a, 90, 200); x.fillText(b, 90, 305);
     x.fillRect(90, 360, 48, 6);
     x.font = '600 64px Newsreader, Georgia'; x.textAlign = 'right'; x.fillText(brand, w - 90, h - 90); x.textAlign = 'left';
@@ -652,7 +654,7 @@ function buildScene() {
   scene.children.slice(-3).forEach((o) => farSide.add(o.clone()));
 
   /* ---------- strip map above the left door: Work ---------- */
-  const STOPS = [['Sourcer', 'lead engine'], ['Knowledge', 'cite or abstain'], ['Rekindle', 'iMessage agent'], ['Your team', '']];
+  const STOPS = [['Sourcer', 'lead engine'], ['Knowledge', 'cite or abstain'], ['Relationship', 'network analytics'], ['Your team', '']];
   const mapTex = canvasTex(1600, 340, (x, w, h) => {
     x.fillStyle = '#f4f1e8'; x.fillRect(0, 0, w, h);
     x.fillStyle = '#16181c'; x.fillRect(0, 0, w, 64); x.fillStyle = '#f4f1e8'; x.font = '600 30px Geist, Arial'; x.fillText('MM  local  ·  all stops so far', 30, 43);
@@ -1237,7 +1239,7 @@ function buildScene() {
   const doorsA = (on, d = .8) => trainA.userData.doors.forEach((dr) => { const x = dr.home + (on ? dr.s * .33 : 0); G && !reduce ? G.to(dr.leaf.position, { x, duration: d, ease: 'power2.inOut' }) : (dr.leaf.position.x = x); });
   let trainCall = null, trainTl = null, departTl = null;
   function trainCycle() {
-    // at Rekindle you look across the tracks, so no train comes to stand in the way
+    // at the Relationship App you look across the tracks, so no train comes to stand in the way
     if (lineId === 'rekindle') { trainCall = G.delayedCall(6, trainCycle); return; }
     // another train pulls in, waits, and pulls out
     trainA.visible = true; trainA.position.x = -60; doorsA(false, .01);
@@ -1248,7 +1250,7 @@ function buildScene() {
   }
 
   /* ---------- three places on the platform, one per project ---------- */
-  // Sourcer stands mid platform. Rekindle is the ad across the tracks, seen from the edge,
+  // Sourcer stands mid platform. the Relationship App is the ad across the tracks, seen from the edge,
   // with rats working the trackbed. Knowledge Assistant hangs on the wall by the newsstand.
   const SPOTS = {
     sourcer: { pos: [2.0, 0, -3.35], ry: null, scale: 1, base: true,
@@ -1268,7 +1270,7 @@ function buildScene() {
     const v = spotView(id); lightbox.rotation.y = sp.ry === null ? Math.atan2(v.px - sp.pos[0], v.pz - sp.pos[2]) : sp.ry;
   }
 
-  // the trackbed below Rekindle: rats, and what people dropped
+  // the trackbed below the Relationship App: rats, and what people dropped
   // brown rat fur: dark along the back, lighter at the belly, in short strokes
   const furTex = canvasTex(256, 256, (x, w, h) => {
     const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#4a423b'); g.addColorStop(.55, '#6a5f55'); g.addColorStop(1, '#a39689'); x.fillStyle = g; x.fillRect(0, 0, w, h);
