@@ -21,7 +21,7 @@ const INK = '#141b25';
 /* ================= content ================= */
 const LABEL = {
   about: ['About', 'Today\'s paper'], work: ['Work', 'Strip map'], terminal: ['Terminal', 'Sign'], contact: ['Contact', 'Payphone'],
-  sourcer: ['01 Sourcer', 'Lead engine'], knowledge: ['02 Knowledge Assistant', 'Cite or abstain'], rekindle: ['03 Rekindle', 'iMessage agent']
+  sourcer: ['01 Sourcer', 'Lead engine'], knowledge: ['02 Knowledge Assistant', 'Cite or abstain'], rekindle: ['03 Relationship App', 'Network analytics']
 };
 const KIND = { about: 'sheet', work: 'sheet', contact: 'sheet', sourcer: 'platform', knowledge: 'platform', rekindle: 'platform', terminal: 'term' };
 
@@ -47,9 +47,8 @@ const HTML = {
     <ol class="stops side">
       <li><i aria-hidden="true"></i><button type="button" data-go="sourcer"><b>Sourcer</b><time>2026 · transfer here</time><small>A lead engine that reads about a thousand job boards every morning.</small></button></li>
       <li><i aria-hidden="true"></i><button type="button" data-go="knowledge"><b>Knowledge Assistant</b><time>2026 · transfer here</time><small>Policy answers that cite the exact passage, or refuse.</small></button></li>
-      <li><i aria-hidden="true"></i><button type="button" data-go="rekindle"><b>Rekindle</b><time>2026 · private project</time><small>An iMessage agent that texts you first. 0.906 ROC AUC decay model.</small></button></li>
-      <li><i aria-hidden="true"></i><a href="https://github.com/marinasofia/statement-agent" target="_blank" rel="noopener"><b>Statement Agent</b><time>Code on GitHub ↗</time><small>LangGraph agent that extracts PDF bank statements to Excel and trusts a number only when the balances reconcile.</small></a></li>
-      <li><i aria-hidden="true"></i><a href="https://github.com/marinasofia/bank-churn-model" target="_blank" rel="noopener"><b>Bank Churn Model</b><time>Code on GitHub ↗</time><small>Class weighted logistic regression with a fairness audit by gender and income.</small></a></li>
+      <li><i aria-hidden="true"></i><button type="button" data-go="rekindle"><b>Relationship App</b><time>2026 · transfer here</time><small>Network analytics: who is going cold, and who to call first.</small></button></li>
+      <li><i aria-hidden="true"></i><a href="https://marinasofia.github.io/yc-gap-map/" target="_blank" rel="noopener"><b>YC Gap Map</b><time>Live map ↗</time><small>6,331 YC companies clustered into 63 markets, with the gaps and graveyards between them.</small></a></li>
     </ol>
     <p class="strip-foot">Message me on LinkedIn.</p>
   </div>`,
@@ -71,7 +70,7 @@ const LINES = {
     demo: { src: 'assets/demo/sourcer.mp4', poster: 'assets/demo/sourcer.jpg', cap: 'Replay of the Dec 2 morning run, with its real numbers.' },
     proof: [['53,887', 'postings read in one morning'], ['93%', 'set aside before any model call'], ['1,100+', 'tests on every pull request']],
     stops: [
-      { label: 'The idea', title: 'It texts me the jobs worth applying to.', art: 'texts', full: true,
+      { label: 'The idea', title: 'It texts me the jobs worth applying to.', art: 'clip', clip: 'sourcer_texts', full: true,
         body: '<p>A lead engine I built for my own search. Every morning it reads about a thousand company job boards through nine job board APIs and a sandboxed browser, sets aside what can\'t fit with plain rules, and has Claude judge the rest against my own work history. The best match comes to me as a morning text.</p>' },
       { label: 'How it decides', title: 'Most postings never reach the model.', art: 'funnel',
         body: '<p>Plain rules go first: on Dec 2, 50,247 of 53,887 postings were set aside before any score, and only 85 new ones needed a model to read them. A budget is checked before every call, and every model answer is validated with exactly one retry.</p><p>It only drops a posting on an explicit signal. A wrong drop is a job I never see.</p>' },
@@ -80,17 +79,17 @@ const LINES = {
     ],
   },
   rekindle: {
-    bullet: '3', color: '#a8321f', name: 'REKINDLE', sub: 'IMESSAGE AGENT', next: 'sourcer',
-    stack: ['TypeScript', 'Python', 'scikit-learn', 'Supabase', 'Postgres', 'Claude'], code: 'https://github.com/marinasofia/relationship-app',
-    demo: { src: 'assets/demo/rekindle.mp4', poster: 'assets/demo/rekindle.jpg', cap: 'The public demo app on sample contacts: who to reach, a draft, your approval.' },
-    proof: [['0.906', 'ROC AUC on people it never saw'], ['112,137', 'moments tested'], ['2 a day', 'check ins at most']],
+    bullet: '3', color: '#a8321f', name: 'RELATIONSHIP APP', sub: 'NETWORK ANALYTICS', next: 'sourcer',
+    stack: ['TypeScript', 'React', 'Python', 'scikit-learn', 'Postgres', 'Vitest'], code: 'https://github.com/marinasofia/relationship-app',
+    demo: { src: 'assets/demo/relationship.mp4', poster: 'assets/demo/relationship.jpg', cap: 'The public demo on 200 sample contacts: focus list, network health, rhythm, event results and the orbit.' },
+    proof: [['0.906', 'ROC AUC on people it never saw'], ['112,137', 'moments tested'], ['45 days', 'of silence before any alert']],
     stops: [
-      { label: 'The idea', title: 'Notices when people go quiet.', art: 'quiet',
-        body: '<p>Rekindle predicts which relationships are fading and texts you first in iMessage, with a brief before a meeting or a nudge when someone has gone quiet. Nothing sends without your yes.</p>' },
-      { label: 'How it decides', title: 'A nudge only when a silence is unusual.', art: 'decay',
-        body: '<p>A model compares each silence with how often the two of you usually talk, so a quiet month means something for a close friend and nothing for an old classmate.</p><p>The agent asks for consent before any model call, and text other people wrote can\'t give it orders.</p>' },
+      { label: 'The idea', title: 'Who to call next, and why.', art: 'clip', clip: 'relationship_ui', full: true,
+        body: '<p>Network analytics for people who meet a lot of people. Every contact gets a warmth score from 0 to 100, a focus list ranks who needs attention first with a plain reason, and the analytics page tracks network health, follow up rate and a 12 week warmth trend.</p>' },
+      { label: 'How it decides', title: 'A silence counts only when it\'s unusual.', art: 'decay',
+        body: '<p>The score compares each silence with how often the two of you usually talk, so a quiet month means something for a close friend and nothing for an old classmate.</p><p>It never raises an alarm before 45 days of silence, or while the silence is still inside that rhythm.</p>' },
       { label: 'The proof', title: 'Tested on people it never saw.', art: 'proof',
-        body: '<p>The model was scored on people held out of training entirely, and its risk scores are tuned so a 70% risk means about 70%. Drafts are judged by how many actually get sent.</p><p>The model and these numbers live in the private agent. The public demo app runs on sample contacts.</p>' },
+        body: '<p>The model was scored on people held out of training entirely, and its risk scores are tuned so a 70% risk means about 70%.</p><p>The model and these numbers live in a private version. The public demo runs on 200 sample contacts with simple rules.</p>' },
     ],
   },
   knowledge: {
@@ -99,7 +98,7 @@ const LINES = {
     demo: { src: 'assets/demo/knowledge.mp4', poster: 'assets/demo/knowledge.jpg', cap: 'The real app on sample policies: an answer with its source, then a refusal.' },
     proof: [['10 / 10', 'unanswerable questions refused'], ['25 / 25', 'answerable questions answered'], ['64 ms', 'median answer under load']],
     stops: [
-      { label: 'The idea', title: 'It shows the source, or says it doesn\'t know.', art: 'source',
+      { label: 'The idea', title: 'Cites the policy, or refuses.', art: 'clip', clip: 'knowledge_ui', full: true,
         body: '<p>A workspace where a team asks questions about its own policies and gets back the exact approved passage that answers them. When two policies disagree it shows both, and when nothing covers the question it refuses instead of guessing.</p>' },
       { label: 'How it decides', title: 'Quote it, flag it, or refuse.', art: 'qa',
         body: '<p>Search finds the passages first. If they don\'t cover the question, it refuses. If two policies give different answers, it shows both until an admin decides which one wins. With Claude turned on, every claim has to cite an exact quote.</p><p>Hybrid semantic search scored a little higher, but a significance test showed the gap was noise, so the simpler keyword search stays the default.</p>' },
@@ -284,7 +283,7 @@ const CMDS = {
   <span class="p">whoami</span>             who I am, in two lines
   <span class="p">ls</span>                 what's on this machine
   <span class="p">projects</span>           the three projects
-  <span class="p">open</span> <span class="d">name</span>          open sourcer, knowledge, rekindle, work, about or contact
+  <span class="p">open</span> <span class="d">name</span>          open sourcer, knowledge, relationship, work, about or contact
   <span class="p">ask</span> <span class="d">question</span>     ask the knowledge assistant a sample question
   <span class="p">work</span>               where to find my experience
   <span class="p">contact</span>            how to reach me
@@ -295,7 +294,8 @@ BBA in Computer Information Systems, minor in Computer Science.`),
   ls: (a) => a[0] && a[0].startsWith('proj') ? CMDS.projects() : print(`about.txt   work.txt   contact.txt   <span class="a">projects/</span>`),
   projects: () => print(`<span class="a">sourcer/</span>     lead engine, ~1,000 job boards read every morning   ${goBtn('sourcer', 'open')}
 <span class="a">knowledge/</span>   policy answers that cite the passage, or refuse   ${goBtn('knowledge', 'open')}
-<span class="a">rekindle/</span>    iMessage agent, 0.906 ROC AUC decay model, private project   ${goBtn('rekindle', 'open')}`),
+<span class="a">relationship/</span> network analytics, who is going cold and why   ${goBtn('rekindle', 'open')}
+<span class="a">yc-gap-map/</span>  6,331 YC companies in 63 markets   <a href="https://marinasofia.github.io/yc-gap-map/" target="_blank" rel="noopener">live map ↗</a>`),
   work: () => print(`roles and dates are on <a href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a>
 <span class="d">${goBtn('work', 'open the notepad')} for projects and recognition</span>`),
   contact: () => print(`linkedin  <a href="${LINKEDIN}" target="_blank" rel="noopener">marinasofiaml</a>
@@ -311,9 +311,9 @@ Rules go first and the model goes last.`);
   },
   resume: () => print(`No resume here. Message me on <a href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a>.`),
   open: (a) => {
-    const n = (a[0] || '').toLowerCase().replace(/\/$/, '').replace(/^knowledge.*/, 'knowledge');
-    if (!KIND[n] || n === 'terminal') return print(`open: ${esc(a[0] || '')}: unknown. Try sourcer, knowledge, rekindle, work, about or contact.`, 'e');
-    print(`<span class="d">opening ${n}</span>`); setTimeout(() => navigate(n), 350);
+    const n = (a[0] || '').toLowerCase().replace(/\/$/, '').replace(/^knowledge.*/, 'knowledge').replace(/^relationship.*/, 'rekindle');
+    if (!KIND[n] || n === 'terminal') return print(`open: ${esc(a[0] || '')}: unknown. Try sourcer, knowledge, relationship, work, about or contact.`, 'e');
+    print(`<span class="d">opening ${n === 'rekindle' ? 'relationship app' : n}</span>`); setTimeout(() => navigate(n), 350);
   },
   ask: async (a) => {
     const q = a.join(' ').replace(/["?]/g, '').toLowerCase();
@@ -330,12 +330,12 @@ Rules go first and the model goes last.`);
   stops: () => CMDS.work(),
   sudo: () => print(`Permission denied. LinkedIn works better: <a href="${LINKEDIN}" target="_blank" rel="noopener">marinasofiaml</a>`, 'e'),
 };
-CMDS.sourcer = () => CMDS.open(['sourcer']); CMDS.rekindle = () => CMDS.open(['rekindle']); CMDS.knowledge = () => CMDS.open(['knowledge']);
+CMDS.sourcer = () => CMDS.open(['sourcer']); CMDS.rekindle = CMDS.relationship = () => CMDS.open(['rekindle']); CMDS.knowledge = () => CMDS.open(['knowledge']);
 CMDS.about = () => CMDS.open(['about']); CMDS.pwd = () => print('~'); CMDS['?'] = CMDS.help;
 CMDS.cd = (a) => { const n = (a[0] || '').replace(/^\.\//, ''); if (!n || n === '~' || n === '..') return print('~'); CMDS.open([n]); };
-CMDS.man = CMDS.help; CMDS.ls = ((ls) => (a) => (a[0] && /^(sourcer|rekindle|knowledge)/.test(a[0]) ? CMDS.open(a) : ls(a)))(CMDS.ls);
+CMDS.man = CMDS.help; CMDS.ls = ((ls) => (a) => (a[0] && /^(sourcer|rekindle|relationship|knowledge)/.test(a[0]) ? CMDS.open(a) : ls(a)))(CMDS.ls);
 // forgive the way people actually type: "sourcer/", "./rekindle", "Knowledge Assistant", "cd sourcer"
-const ALIAS = { 'knowledge-assistant': 'knowledge', knowledgeassistant: 'knowledge', assistant: 'knowledge', rag: 'knowledge', resume: 'resume', 'resume.pdf': 'resume', projects: 'projects', 'projects/': 'projects' };
+const ALIAS = { 'knowledge-assistant': 'knowledge', knowledgeassistant: 'knowledge', assistant: 'knowledge', rag: 'knowledge', 'relationship-app': 'relationship', relationshipapp: 'relationship', resume: 'resume', 'resume.pdf': 'resume', projects: 'projects', 'projects/': 'projects' };
 function normalize(word) { const w = word.toLowerCase().replace(/^\.\//, '').replace(/\/+$/, '').replace(/\.txt$/, ''); return ALIAS[w] || w; }
 tform.addEventListener('submit', (e) => {
   e.preventDefault();
@@ -346,6 +346,7 @@ tform.addEventListener('submit', (e) => {
   const words = raw.split(/\s+/);
   let [c, ...a] = words;
   if (/^knowledge assistant$/i.test(raw)) { c = 'knowledge'; a = []; }
+  if (/^relationship app$/i.test(raw)) { c = 'relationship'; a = []; }
   const name = normalize(c);
   const fn = CMDS[name] || (['work', 'about', 'contact'].includes(name) ? CMDS[name] : null);
   if (fn) { fn(a); return; }
@@ -629,14 +630,15 @@ function buildScene() {
 
   /* ---------- car cards: plain cream ads, the way the good ones are ---------- */
   const CARDS = {
-    sourcer: ['53,887 job posts in one morning.', 'guess how many she read.', 'sourcer'],
-    rekindle: ['when did you last call', 'your old mentor?', 'rekindle'],
-    knowledge: ['ask it something it doesn\'t know.', 'it will tell you so.', 'knowledge assistant'],
+    sourcer: ['53,887 job posts a morning.', 'one text with the best match.', 'sourcer'],
+    rekindle: ['200 contacts. who is going cold,', 'and who to call first.', 'relationship app'],
+    knowledge: ['every answer quotes its source.', 'no source, no answer.', 'knowledge assistant'],
   };
   const cardTex = (id) => canvasTex(1400, 700, (x, w, h) => {
     x.fillStyle = '#f1ece1'; x.fillRect(0, 0, w, h);
     const [a, b, brand] = CARDS[id];
-    x.fillStyle = '#1b1b1b'; x.font = '400 84px Geist, Arial';
+    x.fillStyle = '#1b1b1b'; let fs = 84; x.font = `400 ${fs}px Geist, Arial`;
+    while (Math.max(x.measureText(a).width, x.measureText(b).width) > w - 180 && fs > 56) { fs -= 4; x.font = `400 ${fs}px Geist, Arial`; }
     x.fillText(a, 90, 200); x.fillText(b, 90, 305);
     x.fillRect(90, 360, 48, 6);
     x.font = '600 64px Newsreader, Georgia'; x.textAlign = 'right'; x.fillText(brand, w - 90, h - 90); x.textAlign = 'left';
@@ -652,7 +654,7 @@ function buildScene() {
   scene.children.slice(-3).forEach((o) => farSide.add(o.clone()));
 
   /* ---------- strip map above the left door: Work ---------- */
-  const STOPS = [['Sourcer', 'lead engine'], ['Knowledge', 'cite or abstain'], ['Rekindle', 'iMessage agent'], ['Your team', '']];
+  const STOPS = [['Sourcer', 'lead engine'], ['Knowledge', 'cite or abstain'], ['Relationship', 'network analytics'], ['Your team', '']];
   const mapTex = canvasTex(1600, 340, (x, w, h) => {
     x.fillStyle = '#f4f1e8'; x.fillRect(0, 0, w, h);
     x.fillStyle = '#16181c'; x.fillRect(0, 0, w, 64); x.fillStyle = '#f4f1e8'; x.font = '600 30px Geist, Arial'; x.fillText('MM  local  ·  all stops so far', 30, 43);
@@ -941,7 +943,7 @@ function buildScene() {
     x.textAlign = 'left'; let ns = 56; x.font = `700 ${ns}px Geist, Arial`; while (x.measureText(line.name).width > W2 - 330 && ns > 34) { ns -= 2; x.font = `700 ${ns}px Geist, Arial`; }
     x.fillText(line.name, 152, 75 + ns * .36);
     // a full panel brings its own label, title and art, as one moving picture
-    if (st.full) { ART[st.art](x, line, 150, a); return; }
+    if (st.full) { ART[st.art](x, line, 150, a, st); return; }
     x.fillStyle = '#a8321f'; x.font = '400 30px "Courier Prime", monospace'; x.fillText(st.label.toUpperCase(), 60, 225);
     x.fillStyle = '#1f1b16'; let fs = 96; x.font = `400 ${fs}px "Old Standard TT", Georgia`;
     let tl = wrapText(x, st.title, W2 - 120); while (tl.length > 3 && fs > 60) { fs -= 6; x.font = `400 ${fs}px "Old Standard TT", Georgia`; tl = wrapText(x, st.title, W2 - 120); }
@@ -968,18 +970,24 @@ function buildScene() {
     });
   }
   const ease = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
-  // Sourcer's morning texts play on the poster, drawn into it frame by frame
-  const textsVid = Object.assign(document.createElement('video'), { src: 'assets/demo/sourcer_texts.mp4?v=3', muted: true, loop: true, playsInline: true, preload: 'auto' });
-  // kept in the page, out of sight, so the browser keeps decoding it
-  Object.assign(textsVid.style, { position: 'fixed', width: '1px', height: '1px', opacity: '0', pointerEvents: 'none', left: '0', top: '0' });
-  textsVid.setAttribute('aria-hidden', 'true'); document.body.appendChild(textsVid);
-  const textsStill = Object.assign(new Image(), { src: 'assets/demo/sourcer_texts.jpg?v=3' });
-  textsStill.onload = () => { if (lb.line) lbTex.userData.redraw(); };
-  const textsOn = () => !!lb.line && !!lb.line.stops[lb.i].full && mode === 'platform';
+  // each project's first panel is a short loop of its interface, drawn into the poster frame by frame
+  const CLIPS = {};
+  function clip(name) {
+    if (CLIPS[name]) return CLIPS[name];
+    const v = Object.assign(document.createElement('video'), { src: `assets/demo/${name}.mp4?v=4`, muted: true, loop: true, playsInline: true, preload: 'auto' });
+    // kept in the page, out of sight, so the browser keeps decoding it
+    Object.assign(v.style, { position: 'fixed', width: '1px', height: '1px', opacity: '0', pointerEvents: 'none', left: '0', top: '0' });
+    v.setAttribute('aria-hidden', 'true'); document.body.appendChild(v);
+    const still = Object.assign(new Image(), { src: `assets/demo/${name}.jpg?v=4` });
+    still.onload = () => { if (lb.line) lbTex.userData.redraw(); };
+    return (CLIPS[name] = { v, still });
+  }
+  const liveClip = () => { if (!lb.line || mode !== 'platform') return null; const st = lb.line.stops[lb.i]; return st.full ? clip(st.clip).v : null; };
   const ART = {
-    // the morning text thread, as the phone shows it
-    texts(x, line, y0) {
-      const src = !reduce && textsVid.readyState >= 2 ? textsVid : (textsStill.complete && textsStill.naturalWidth ? textsStill : null);
+    // the interface loop, or its first frame while it loads or when motion is reduced
+    clip(x, line, y0, a, st) {
+      const { v, still } = clip(st.clip);
+      const src = !reduce && v.readyState >= 2 ? v : (still.complete && still.naturalWidth ? still : null);
       x.fillStyle = '#efe6d0'; x.fillRect(0, y0, W2, H2 - y0);
       if (src) x.drawImage(src, 0, y0, W2, H2 - y0);
     },
@@ -999,75 +1007,17 @@ function buildScene() {
       for (let k = 0; k <= 100 * end; k++) { const u = k / 100, px = 60 + u * w, py = Math.min(y0 + h, f(u)); k ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke();
       if (end > .62) { x.fillStyle = '#a8321f'; x.beginPath(); x.arc(60 + .62 * w, th, 14, 0, 7); x.fill(); x.fillStyle = '#1f1b16'; x.font = 'italic 400 32px "Libre Caslon Text", Georgia'; x.fillText('a check in, then back to normal', 60, y0 + h + 60); }
     },
-    // three questions: one answered with its source, one conflict, one refusal
+    // the three things it can do with a question, one big mark each
     qa(x, line, y0, a) {
-      const cards = [
-        ['How many days can I work remotely?', 'Two days a week, with manager approval.', 'Remote work policy, section 2', '#2f6b45'],
-        ['What is the daily meal limit?', '$75 in one policy, $90 in another.', 'Conflict flagged for an admin', '#b7791f'],
-        ['How much parental leave do we get?', 'No approved document covers this.', 'Refused, nothing to quote', '#a8321f'],
-      ];
-      cards.forEach(([q, ans, src, col], i) => {
-        const t = ease(a * 2.2 - i * .45), y = y0 + i * 170; if (t <= 0) return;
-        x.globalAlpha = t;
-        x.fillStyle = '#1f1b16'; x.font = 'italic 400 30px "Libre Caslon Text", Georgia'; x.fillText(q, 60, y + 10);
-        x.fillStyle = col; x.fillRect(60, y + 30, 6, 100);
-        x.fillStyle = '#1f1b16'; x.font = '400 34px "Old Standard TT", Georgia'; wrapText(x, ans, W2 - 160).slice(0, 2).forEach((l, k) => x.fillText(l, 86, y + 70 + k * 40));
-        x.fillStyle = col; x.font = '400 24px "Courier Prime", monospace'; x.fillText(src.toUpperCase(), 86, y + 124);
+      const rows = [['✓', 'QUOTE', 'the approved passage', '#2f6b45'], ['!', 'FLAG', 'when two policies disagree', '#b7791f'], ['✕', 'REFUSE', 'when nothing covers it', '#a8321f']];
+      rows.forEach(([m, k, sub, col], i) => {
+        const t = ease(a * 2.2 - i * .4), y = y0 + 20 + i * 180; if (t <= 0) return;
+        x.globalAlpha = t; x.fillStyle = col; x.beginPath(); x.arc(120, y + 60, 60 * (.8 + .2 * t), 0, 7); x.fill();
+        x.fillStyle = '#fff'; x.font = '700 64px Geist, Arial'; x.textAlign = 'center'; x.fillText(m, 120, y + 83); x.textAlign = 'left';
+        x.fillStyle = col; x.font = '700 64px Geist, Arial'; x.fillText(k, 220, y + 58);
+        x.fillStyle = '#1f1b16'; x.font = '400 32px "Libre Caslon Text", Georgia'; x.fillText(sub, 222, y + 106);
         x.globalAlpha = 1;
       });
-    },
-    // about a thousand job boards as a field of dots: most stay dark, a few light up, one becomes the morning text
-    sites(x, line, y0, a) {
-      const cols = 27, rows = 15, gap = 28, rg = 22, picked = new Set([31, 58, 97, 140, 166, 203, 251, 288, 319, 347, 372]), best = 203;
-      for (let k = 0; k < cols * rows; k++) {
-        const c = k % cols, r = Math.floor(k / cols), t = ease(a * 2 - (c + r) / 40); if (t <= 0) continue;
-        const on = picked.has(k) && a > .45, px = 72 + c * gap, py = y0 + 12 + r * rg;
-        x.globalAlpha = t; x.fillStyle = k === best && a > .6 ? '#a8321f' : on ? line.color : 'rgba(31,27,22,.18)';
-        x.beginPath(); x.arc(px, py, k === best && a > .6 ? 10 : on ? 8 : 5, 0, 7); x.fill();
-      }
-      x.globalAlpha = 1;
-      const t = ease(a * 1.6 - .9); if (t <= 0) return;
-      const bx = 72 + (best % cols) * gap, by = y0 + 12 + Math.floor(best / cols) * rg, cy = y0 + rows * rg + 30;
-      x.globalAlpha = t; x.strokeStyle = '#a8321f'; x.lineWidth = 3; x.beginPath(); x.moveTo(bx, by + 12); x.lineTo(bx, cy); x.stroke();
-      x.fillStyle = '#1f1b16'; x.fillRect(60, cy, W2 - 120, 96);
-      x.fillStyle = '#f3ecdc'; x.font = '400 24px "Courier Prime", monospace'; x.fillText('6:30 AM  ·  1,049 BOARDS READ', 88, cy + 36);
-      x.font = '400 32px "Libre Caslon Text", Georgia'; x.fillText('One match worth your morning.', 88, cy + 76);
-      x.globalAlpha = 1;
-    },
-    // the same five weeks of silence, read against two different habits
-    quiet(x, line, y0, a) {
-      const w = W2 - 120, rowsY = [y0 + 40, y0 + 290];
-      const ppl = [
-        ['A close friend', [0, .06, .12, .17, .23, .29, .35, .41, .47], 'Quiet 5 weeks. Unusual.', '#a8321f'],
-        ['An old classmate', [0, .44], 'Quiet 5 weeks. Normal.', '#6a5f50'],
-      ];
-      ppl.forEach(([who, ticks, verdict, col], i) => {
-        const y = rowsY[i], t = ease(a * 1.6 - i * .35); if (t <= 0) return;
-        x.globalAlpha = t; x.fillStyle = '#1f1b16'; x.font = 'italic 400 32px "Libre Caslon Text", Georgia'; x.fillText(who, 60, y);
-        x.strokeStyle = 'rgba(31,27,22,.35)'; x.lineWidth = 2; x.beginPath(); x.moveTo(60, y + 70); x.lineTo(60 + w * t, y + 70); x.stroke();
-        x.fillStyle = line.color; ticks.forEach((u) => { if (u <= t) x.fillRect(60 + u * w - 3, y + 44, 6, 52); });
-        if (t > .95) {
-          const g0 = 60 + .78 * w, g1 = 60 + w; x.fillStyle = col; x.globalAlpha = .12; x.fillRect(g0, y + 40, g1 - g0, 60); x.globalAlpha = 1;
-          x.strokeStyle = col; x.lineWidth = 3; x.beginPath(); x.moveTo(g0, y + 118); x.lineTo(g0, y + 128); x.lineTo(g1, y + 128); x.lineTo(g1, y + 118); x.stroke();
-          x.fillStyle = col; x.font = '400 26px "Courier Prime", monospace'; x.textAlign = 'right'; x.fillText(verdict.toUpperCase(), g1, y + 170); x.textAlign = 'left';
-        }
-        x.globalAlpha = 1;
-      });
-    },
-    // a question, and the line of the policy that answers it, highlighted where it sits
-    source(x, line, y0, a) {
-      const t1 = ease(a * 2), t2 = ease(a * 1.6 - .5);
-      x.globalAlpha = t1; x.fillStyle = '#1f1b16'; x.font = 'italic 400 34px "Libre Caslon Text", Georgia'; x.fillText('How far ahead do I book flights?', 60, y0 + 20);
-      x.font = '400 40px "Old Standard TT", Georgia'; x.fillText('At least 14 days before travel.', 60, y0 + 84);
-      x.fillStyle = line.color; x.font = '400 26px "Courier Prime", monospace'; x.fillText('[1] TRAVEL POLICY, SECTION 4', 60, y0 + 126);
-      x.globalAlpha = t2; const py = y0 + 170;
-      x.fillStyle = '#fbf7ec'; x.fillRect(60, py, W2 - 120, 330); x.strokeStyle = 'rgba(31,27,22,.3)'; x.lineWidth = 2; x.strokeRect(60, py, W2 - 120, 330);
-      x.fillStyle = '#1f1b16'; x.font = '700 22px "Courier Prime", monospace'; x.fillText('TRAVEL POLICY  ·  APPROVED', 88, py + 44);
-      [0, 1, 2, 4, 5].forEach((r) => { x.fillStyle = 'rgba(31,27,22,.16)'; x.fillRect(88, py + 80 + r * 44, (W2 - 176) * (r === 2 ? .6 : r === 5 ? .45 : 1), 14); });
-      x.fillStyle = line.color; x.globalAlpha = t2 * .22; x.fillRect(80, py + 200, W2 - 160, 50); x.globalAlpha = t2;
-      x.fillStyle = '#1f1b16'; x.font = '400 28px "Libre Caslon Text", Georgia'; x.fillText('Flights must be booked at least 14 days', 92, py + 234);
-      x.fillStyle = line.color; x.fillRect(80, py + 200, 5, 50);
-      x.globalAlpha = 1;
     },
     // three numbers, set big
     proof(x, line, y0, a) {
@@ -1289,7 +1239,7 @@ function buildScene() {
   const doorsA = (on, d = .8) => trainA.userData.doors.forEach((dr) => { const x = dr.home + (on ? dr.s * .33 : 0); G && !reduce ? G.to(dr.leaf.position, { x, duration: d, ease: 'power2.inOut' }) : (dr.leaf.position.x = x); });
   let trainCall = null, trainTl = null, departTl = null;
   function trainCycle() {
-    // at Rekindle you look across the tracks, so no train comes to stand in the way
+    // at the Relationship App you look across the tracks, so no train comes to stand in the way
     if (lineId === 'rekindle') { trainCall = G.delayedCall(6, trainCycle); return; }
     // another train pulls in, waits, and pulls out
     trainA.visible = true; trainA.position.x = -60; doorsA(false, .01);
@@ -1300,7 +1250,7 @@ function buildScene() {
   }
 
   /* ---------- three places on the platform, one per project ---------- */
-  // Sourcer stands mid platform. Rekindle is the ad across the tracks, seen from the edge,
+  // Sourcer stands mid platform. the Relationship App is the ad across the tracks, seen from the edge,
   // with rats working the trackbed. Knowledge Assistant hangs on the wall by the newsstand.
   const SPOTS = {
     sourcer: { pos: [2.0, 0, -3.35], ry: null, scale: 1, base: true,
@@ -1310,7 +1260,7 @@ function buildScene() {
       desk: { px: 5.0, py: 1.55, pz: -1.85, lx: 5.65, ly: .78, lz: 1.0, fov: 58 },
       mob: { px: 6.3, py: 1.66, pz: -2.1, lx: 6.3, ly: .75, lz: 1.6, fov: 72 } },
     knowledge: { pos: [13.45, 0, WALL + .09], ry: 0, scale: 1, base: false,
-      desk: { px: 12.4, py: 1.62, pz: -2.0, lx: 14.5, ly: 1.42, lz: -5.0, fov: 50 },
+      desk: { px: 12.85, py: 1.5, pz: -2.2, lx: 14.35, ly: 1.42, lz: -5.3, fov: 50 },
       // on a phone, stand back so the poster and the newsstand beside it share the screen
       mob: { px: 13.95, py: 1.6, pz: -1.6, lx: 13.95, ly: 1.75, lz: -5.3, fov: 78 } },
   };
@@ -1320,7 +1270,7 @@ function buildScene() {
     const v = spotView(id); lightbox.rotation.y = sp.ry === null ? Math.atan2(v.px - sp.pos[0], v.pz - sp.pos[2]) : sp.ry;
   }
 
-  // the trackbed below Rekindle: rats, and what people dropped
+  // the trackbed below the Relationship App: rats, and what people dropped
   // brown rat fur: dark along the back, lighter at the belly, in short strokes
   const furTex = canvasTex(256, 256, (x, w, h) => {
     const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#4a423b'); g.addColorStop(.55, '#6a5f55'); g.addColorStop(1, '#a39689'); x.fillStyle = g; x.fillRect(0, 0, w, h);
@@ -1726,9 +1676,9 @@ function buildScene() {
     stepFlap(dt);
     if (lb.line) {
       lbFrameT += dt;
-      const live = textsOn() && !reduce;
-      if (live && textsVid.paused) textsVid.play().catch(() => {}); else if (!live && !textsVid.paused) textsVid.pause();
-      const moving = lb.roll < 1 || lb.anim < 1 || (live && textsVid.readyState >= 2);
+      const live = reduce ? null : liveClip();
+      for (const { v } of Object.values(CLIPS)) { if (v === live) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); }
+      const moving = lb.roll < 1 || lb.anim < 1 || (live && live.readyState >= 2);
       if (lb.roll < 1) lb.roll = Math.min(1, lb.roll + dt / .9);
       else if (lb.anim < 1) lb.anim = Math.min(1, lb.anim + dt / 2.2);
       if (moving && lbFrameT > 1 / 30) { lbFrameT = 0; lbTex.userData.redraw(); }
