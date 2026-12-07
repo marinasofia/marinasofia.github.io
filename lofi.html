@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marina Martin · Data &amp; AI</title>
+<meta name="description" content="Marina Martin, data analytics and applied AI in New York. Five projects with the numbers behind them, and how to reach me.">
+<meta name="theme-color" content="#f4f6f9">
+<link rel="canonical" href="https://marinasofia.github.io/lofi.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b111b'/%3E%3Ctext x='32' y='42' font-family='Georgia' font-size='28' text-anchor='middle' fill='%23ffcf99'%3EMM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#f4f6f9;--ink:#141b25;--muted:#5a6676;--line:rgba(20,27,37,.14);--accent:#2c4d78;--display:"Newsreader",Georgia,serif;--sans:"Geist","Helvetica Neue",Arial,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b111b;--ink:#e9edf3;--muted:#8d9ab0;--line:rgba(233,237,243,.14);--accent:#ffcf99}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:var(--accent)}
+::selection{background:var(--accent);color:var(--bg)}
+main{max-width:720px;margin:0 auto;padding:72px 20px 96px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.name{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.links{display:flex;gap:16px;font-family:var(--mono);font-size:12px;letter-spacing:.06em}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(40px,7vw,60px);line-height:1;letter-spacing:-.025em;margin:64px 0 0}
+h1 em{color:var(--accent)}
+.lede{font-size:19px;line-height:1.55;margin:20px 0 0;max-width:38ch;color:var(--muted)}
+h2{font-family:var(--mono);font-weight:400;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:64px 0 0;padding-bottom:10px;border-bottom:1px solid var(--line)}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
+li b{font-family:var(--display);font-weight:400;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+li time{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;padding-top:6px}
+li p{grid-column:1/-1;margin:2px 0 0;color:var(--muted);font-size:15.5px;line-height:1.55}
+li p + p{margin-top:8px}
+.proj p strong{color:var(--ink);font-weight:500}
+.chips{font-family:var(--mono);font-size:12px;color:var(--muted)}
+footer{margin-top:72px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted)}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-stopped{overflow:clip}
+.num{display:inline-block;text-align:right;font-variant-numeric:tabular-nums}
+ol li{position:relative;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+ol li::before{content:"";position:absolute;left:-18px;top:18px;bottom:18px;width:2px;background:var(--accent);transform:scaleY(0);transform-origin:top;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+ol li:hover{transform:translateX(4px)}
+ol li:hover::before{transform:scaleY(1)}
+li b{transition:color .25s}
+ol li:hover b{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){ol li,ol li::before{transition:none}ol li:hover{transform:none}}
+.note{margin:16px 0 0;color:var(--muted);font-size:15.5px}
+.demo{margin:14px 0 4px}.demo video{display:block;width:100%;border:1px solid var(--line,#ddd);border-radius:6px;background:#0e1013}.demo figcaption{margin-top:6px;font-size:13.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="name">Marina Martin</span>
+  <nav class="links" aria-label="Elsewhere"><a href="index.html">3D version</a><a href="https://github.com/marinasofia">GitHub</a><a href="https://www.linkedin.com/in/marinasofiaml/">LinkedIn</a></nav>
+</header>
+
+<h1>Data and AI builder.</h1>
+<p class="lede">I like questions with a number at the end, and I trust the number only after I've tried to break it. Based in New York.</p>
+
+<h2>Projects</h2>
+<ol class="proj">
+  <li id="sourcer"><b>Sourcer</b><time>2026</time>
+    <p>A lead engine that reads about a thousand company job boards every morning, sets aside what can't fit me with plain rules, has Claude judge the rest against my own work history and texts me the best match.</p>
+    <p><strong>On Dec 2 it read 53,887 postings, set aside 50,247 with free rules, and a model read only 85 new ones.</strong> A posting is ruled out only on an explicit signal, because a wrong drop is a job I never see. A hard cost cap is checked before every model call, and every model answer gets one corrective retry, never two. The model answers yes or no checks and code computes the score, so every score is traceable. I removed a learned ranker that never changed the order and kept an open formula. Every pull request runs 1,100+ tests with a 90% coverage floor. <a href="https://github.com/marinasofia/sourcer">Code on GitHub</a>.</p>
+    <figure class="demo"><video src="assets/demo/sourcer.mp4" poster="assets/demo/sourcer.jpg" controls muted loop playsinline preload="none"></video><figcaption>Replay of the Dec 2 morning run, with its real numbers.</figcaption></figure>
+    <p class="chips">Python · LangGraph · Claude API · Playwright · SQLite · MCP</p></li>
+  <li id="knowledge"><b>Knowledge Assistant</b><time>2026</time>
+    <p>A workspace where a team asks questions about its own policies and gets back the exact approved passage that answers them. When two policies disagree it shows both, and when nothing covers the question it refuses instead of guessing.</p>
+    <p><strong>10 of 10 unanswerable questions refused, 25 of 25 answerable ones answered</strong>, on 60 labelled questions with a held out set. Every workspace is locked twice, in the app and in Postgres row level security, with 85 backend tests, 8 browser tests and a threat model in CI. <a href="https://github.com/marinasofia/knowledge-assistant">Code on GitHub</a>.</p>
+    <figure class="demo"><video src="assets/demo/knowledge.mp4" poster="assets/demo/knowledge.jpg" controls muted loop playsinline preload="none"></video><figcaption>The real app on sample policies: an answer with its source, then a refusal.</figcaption></figure>
+    <p class="chips">Python · FastAPI · PostgreSQL · pgvector · React · Claude</p></li>
+  <li id="rekindle"><b>Relationship App</b><time>2026</time>
+    <p>Network analytics for people who meet a lot of people. Every contact gets a warmth score from 0 to 100, a focus list ranks who needs attention first with a plain reason, and an analytics page tracks network health, follow up rate, a 12 week warmth trend and results per event. A silence only counts when it breaks that person's usual rhythm, and never before 45 days.</p>
+    <p><strong>0.906 ROC AUC on people the model never saw</strong>, across 112,137 moments, measured in a private version. <a href="https://github.com/marinasofia/relationship-app">The demo app is on GitHub</a>, running on sample contacts.</p>
+    <figure class="demo"><video src="assets/demo/relationship.mp4" poster="assets/demo/relationship.jpg" controls muted loop playsinline preload="none"></video><figcaption>The public demo on 200 sample contacts: focus list, network health, rhythm, event results and the orbit.</figcaption></figure>
+    <p class="chips">TypeScript · React · Python · scikit-learn · Postgres · Vitest</p></li>
+  <li id="yc-gap-map"><b>YC Gap Map</b>
+    <p>6,331 YC companies embedded by what they do and clustered into 63 markets, with the empty space and the graveyards between them, survival analysis and a dbt warehouse with 132 tests. <a href="https://marinasofia.github.io/yc-gap-map/">Live map</a>, <a href="https://github.com/marinasofia/yc-gap-map">code on GitHub</a>.</p></li>
+</ol>
+
+<h2>Experience</h2>
+<p class="note">Roles and dates are on <a href="https://www.linkedin.com/in/marinasofiaml/">LinkedIn</a>.</p>
+
+<h2>Education and recognition</h2>
+<ol>
+  <li><b>BBA, Computer Information Systems</b>
+    <p>Minor in Computer Science. Dean's List.</p></li>
+  <li><b>AWS Jam, first place</b>
+    <p>Team of four. Resolved simulated production issues across 20+ AWS services, finishing every challenge in 3 hours against an 8 hour estimate.</p></li>
+</ol>
+
+<h2>Contact</h2>
+<p>Hiring for a data or AI role, or want a walkthrough of any project? Message me on <a href="https://www.linkedin.com/in/marinasofiaml/">LinkedIn</a>.</p>
+
+<footer><span>New York, 2026</span><a href="index.html">Ride the 3D version</a></footer>
+</main>
+<script src="assets/vendor/gsap.min.js" defer></script>
+<script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+<script src="assets/vendor/SplitText.min.js" defer></script>
+<script src="assets/vendor/lenis.min.js" defer></script>
+<script src="lofi.js" defer></script>
+</body>
+</html>
