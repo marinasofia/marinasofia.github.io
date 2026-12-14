@@ -141,7 +141,9 @@ function setStop(id, i) {
   $('#plLabel').textContent = st.label; $('#plTitle').textContent = st.title;
   // the first panel opens on a short loop of the thing working
   const d = i === 0 && line.demo;
-  $('#plBody').innerHTML = (d ? `<button type="button" class="pl-demo" data-demo="${id}" aria-label="Play the ${line.name.toLowerCase()} demo larger"><video src="${d.src}" poster="${d.poster}" muted loop playsinline preload="metadata"${reduce ? '' : ' autoplay'}></video><span aria-hidden="true">Watch larger ↗</span></button><p class="pl-cap">${d.cap}</p>` : '') + st.body;
+  $('#plBody').innerHTML = (d ? `<button type="button" class="pl-demo" aria-label="Play the ${line.name.toLowerCase()} demo larger"><video src="${d.src}" poster="${d.poster}" muted loop playsinline preload="metadata"${reduce ? '' : ' autoplay'}></video><span aria-hidden="true">Watch larger ↗</span></button><p class="pl-cap">${d.cap}</p>` : '') + st.body;
+  // the line id goes in through the DOM, never through the HTML string
+  const demoBtn = $('#plBody .pl-demo'); if (demoBtn) demoBtn.dataset.demo = id;
   // the last panel says what it's built with, as line bullets, and where to read the code
   const built = $('#plBuilt');
   built.hidden = !last;
@@ -225,7 +227,7 @@ function navigate(to, { push = true } = {}) {
   else restoreFocus();
 }
 function restoreFocus() { lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true }); }
-const hashId = () => { const h = location.hash.replace(/^#\/?/, ''); return KIND[h] ? h : null; };
+const hashId = () => { const h = location.hash.replace(/^#\/?/, ''); return Object.hasOwn(KIND, h) ? h : null; };
 addEventListener('popstate', () => navigate(hashId(), { push: false }));
 document.addEventListener('click', (e) => {
   const v = e.target.closest('[data-demo]'); if (v) { openDemo(v.dataset.demo); return; }
